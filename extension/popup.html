@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Promptonym</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="28" height="28">
+    <div class="brand">
+      <strong>Promptonym</strong>
+      <span id="tagline"></span>
+    </div>
+    <select id="lang" aria-label="Language">
+      <option value="auto">Auto</option>
+      <option value="en">EN</option>
+      <option value="tr">TR</option>
+    </select>
+  </header>
+
+  <section class="site">
+    <div class="row">
+      <div>
+        <div class="host" id="host">—</div>
+        <div class="sub" id="siteLabel"></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="siteOn"><span></span></label>
+    </div>
+    <p class="sub" id="unsupported" hidden></p>
+    <div class="stat" id="stats"></div>
+  </section>
+
+  <section>
+    <h3 id="vaultTitle"></h3>
+    <div class="row">
+      <span class="sub" id="vaultCount"></span>
+      <button id="clearVault" class="small"></button>
+    </div>
+    <details>
+      <summary id="unmaskTitle"></summary>
+      <p class="sub" id="unmaskHint"></p>
+      <textarea id="unmaskIn" rows="3" spellcheck="false"></textarea>
+      <div class="row end">
+        <button id="unmaskBtn" class="small pri"></button>
+      </div>
+      <textarea id="unmaskOut" rows="3" readonly></textarea>
+      <div class="row end"><button id="unmaskCopy" class="small"></button></div>
+    </details>
+  </section>
+
+  <section>
+    <h3 id="settingsTitle"></h3>
+    <label class="field"><span id="modeLabel"></span>
+      <select id="mode"><option value="ask"></option><option value="auto"></option></select>
+    </label>
+    <label class="field"><span id="revealLabel"></span>
+      <select id="reveal"><option value="hover"></option><option value="inline"></option><option value="off"></option></select>
+    </label>
+    <label class="check"><input type="checkbox" id="copyUnmask"><span id="copyLabel"></span></label>
+    <label class="check"><input type="checkbox" id="persist"><span id="persistLabel"></span></label>
+    <p class="sub indent" id="persistHint"></p>
+
+    <details>
+      <summary id="typesTitle"></summary>
+      <div id="types" class="types"></div>
+    </details>
+    <details>
+      <summary id="customTitle"></summary>
+      <p class="sub" id="customHint"></p>
+      <textarea id="custom" rows="3" spellcheck="false"></textarea>
+    </details>
+    <details>
+      <summary id="domainsTitle"></summary>
+      <p class="sub" id="domainsHint"></p>
+      <textarea id="domains" rows="2" spellcheck="false"></textarea>
+    </details>
+  </section>
+
+  <footer>
+    <span id="privacyLine"></span>
+    <span id="saved" class="saved" hidden></span>
+  </footer>
+
+  <script src="lib/promptonym-core.js"></script>
+  <script src="lib/i18n.js"></script>
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

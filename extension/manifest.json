@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Promptonym — Private AI Chat",
+  "short_name": "Promptonym",
+  "version": "1.0.0",
+  "description": "Stay promptonymous: your personal data gets a pseudonym before it reaches ChatGPT, Gemini or Claude. Restored locally.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Promptonym",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "activeTab"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://aistudio.google.com/*",
+        "https://claude.ai/*",
+        "https://copilot.microsoft.com/*",
+        "https://chat.deepseek.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://chat.mistral.ai/*",
+        "https://grok.com/*",
+        "https://poe.com/*",
+        "https://huggingface.co/chat/*",
+        "https://chat.qwen.ai/*",
+        "https://www.meta.ai/*"
+      ],
+      "js": ["lib/promptonym-core.js", "lib/i18n.js", "settings.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  }
+}

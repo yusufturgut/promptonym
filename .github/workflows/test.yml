@@ -1,0 +1,21 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tests/core.test.js
+      - name: Copies of core are in sync
+        run: |
+          diff core/promptonym-core.js extension/lib/promptonym-core.js
+          diff core/promptonym-core.js web/lib/promptonym-core.js
+          diff core/i18n.js extension/lib/i18n.js
+          diff core/i18n.js web/lib/i18n.js
+      - name: Extension makes no network requests
+        run: "! grep -rnE 'fetch\\(|XMLHttpRequest|WebSocket|sendBeacon' extension/"

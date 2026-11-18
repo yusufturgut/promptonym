@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Stay promptonymous. Chat with any LLM without handing over your personal data. Masking happens in your browser; nothing is stored on a server.">
+  <title>Promptonym</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icon.png" alt="" width="30" height="30">
+      <div>
+        <strong>Promptonym</strong>
+        <span data-i="tagline"></span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="chat" aria-selected="true" data-i="tabChat"></button>
+      <button role="tab" data-tab="tool" data-i="tabTool"></button>
+      <button role="tab" data-tab="settings" data-i="tabSettings"></button>
+      <button role="tab" data-tab="privacy" data-i="tabPrivacy"></button>
+    </nav>
+    <div class="right">
+      <span class="badge" data-i="badge"></span>
+      <select id="lang" aria-label="Language">
+        <option value="auto">Auto</option><option value="en">EN</option><option value="tr">TR</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- CHAT -->
+  <main id="tab-chat" class="tab">
+    <div class="chat">
+      <div class="status" id="status"></div>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty" id="empty">
+          <h1 data-i="emptyTitle"></h1>
+          <p data-i="emptyText"></p>
+          <div class="examples">
+            <button class="ex" data-ex="0"></button>
+            <button class="ex" data-ex="1"></button>
+          </div>
+        </div>
+      </div>
+      <form id="composer" class="composer">
+        <textarea id="input" rows="3" spellcheck="false"></textarea>
+        <div class="composer-bar">
+          <div id="live" class="live"></div>
+          <div class="actions">
+            <button type="button" id="newChat" class="ghost" data-i="newChat"></button>
+            <button type="submit" id="send" class="pri" data-i="send"></button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- MASK / RESTORE TOOL -->
+  <main id="tab-tool" class="tab" hidden>
+    <div class="grid2">
+      <section class="card">
+        <h2><span class="step">1</span> <span data-i="toolMask"></span></h2>
+        <p class="mut" data-i="toolMaskHint"></p>
+        <textarea id="toolIn" rows="8" spellcheck="false"></textarea>
+        <div id="toolFound" class="chips"></div>
+        <label class="lbl" data-i="toolMasked"></label>
+        <textarea id="toolOut" rows="8" readonly></textarea>
+        <div class="row end"><button id="toolCopy" class="pri" data-i="copy"></button></div>
+      </section>
+      <section class="card">
+        <h2><span class="step">2</span> <span data-i="toolRestore"></span></h2>
+        <p class="mut" data-i="toolRestoreHint"></p>
+        <textarea id="restoreIn" rows="8" spellcheck="false"></textarea>
+        <label class="lbl" data-i="toolRestored"></label>
+        <textarea id="restoreOut" rows="8" readonly></textarea>
+        <div class="row end"><button id="restoreCopy" class="pri" data-i="copy"></button></div>
+      </section>
+    </div>
+    <section class="card">
+      <div class="row">
+        <h2 data-i="vaultTitle"></h2>
+        <button id="clearVault" class="ghost" data-i="clearVault"></button>
+      </div>
+      <p class="mut" data-i="vaultHint"></p>
+      <table class="vault"><tbody id="vaultRows"></tbody></table>
+    </section>
+  </main>
+
+  <!-- SETTINGS -->
+  <main id="tab-settings" class="tab" hidden>
+    <section class="card">
+      <h2 data-i="llmTitle"></h2>
+      <p class="mut" data-i="llmHint"></p>
+      <div class="form">
+        <label><span data-i="preset"></span>
+          <select id="preset">
+            <option value="ollama">Ollama</option>
+            <option value="lmstudio">LM Studio</option>
+            <option value="llamacpp">llama.cpp server</option>
+            <option value="jan">Jan</option>
+            <option value="custom">OpenAI-compatible (custom)</option>
+          </select>
+        </label>
+        <label><span data-i="baseUrl"></span><input id="baseUrl" type="url" spellcheck="false" placeholder="http://localhost:11434/v1"></label>
+        <label><span data-i="model"></span>
+          <div class="inline"><input id="model" list="models" spellcheck="false" placeholder="llama3.1"><button type="button" id="loadModels" class="ghost" data-i="loadModels"></button></div>
+          <datalist id="models"></datalist>
+        </label>
+        <label><span data-i="apiKey"></span><input id="apiKey" type="password" autocomplete="off" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="rememberKey"><span data-i="rememberKey"></span></label>
+        <label><span data-i="sysPrompt"></span><textarea id="sysPrompt" rows="2"></textarea></label>
+        <div id="remoteWarn" class="warnbox" hidden></div>
+        <div class="row end"><span id="testResult" class="mut"></span><button type="button" id="testConn" class="pri" data-i="testConn"></button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i="detTitle"></h2>
+      <label class="check"><input type="checkbox" id="llmDetect"><span data-i="llmDetect"></span></label>
+      <p class="mut indent" data-i="llmDetectHint"></p>
+      <h3 data-i="types"></h3>
+      <div id="types" class="types"></div>
+      <div class="grid2 tight">
+        <label class="stack"><span data-i="custom"></span><small class="mut" data-i="customHint"></small><textarea id="custom" rows="3" spellcheck="false"></textarea></label>
+        <label class="stack"><span data-i="domains"></span><small class="mut" data-i="domainsHint"></small><textarea id="domains" rows="3" spellcheck="false"></textarea></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i="corsTitle"></h2>
+      <p class="mut" data-i="corsText"></p>
+      <pre class="code">OLLAMA_ORIGINS="*" ollama serve</pre>
+      <p class="mut" data-i="corsText2"></p>
+    </section>
+  </main>
+
+  <!-- PRIVACY -->
+  <main id="tab-privacy" class="tab" hidden>
+    <section class="card prose" id="privacyBody"></section>
+  </main>
+
+  <script src="lib/promptonym-core.js"></script>
+  <script src="lib/i18n.js"></script>
+  <script src="strings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

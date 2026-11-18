@@ -1,0 +1,212 @@
+<p align="center">
+  <img src="docs/logo.png" width="96" alt="Promptonym logo">
+</p>
+
+<h1 align="center">Promptonym</h1>
+
+<p align="center"><i>Stay promptonymous.</i></p>
+
+<p align="center">
+  <b>Use ChatGPT, Gemini, Claude & co. without handing over your personal data.</b><br>
+  Personal data is swapped for placeholders <i>before</i> it leaves your browser — and swapped back when the answer arrives.<br>
+  100% local · no servers · no accounts · no analytics · open source (MIT)
+</p>
+
+<p align="center">
+  <a href="#-browser-extension">Browser extension</a> ·
+  <a href="#-web-app-bring-your-own-llm">Web app (local LLM)</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="#-türkçe">Türkçe</a>
+</p>
+
+---
+
+## Why
+
+Every day people paste customer e-mails, contracts, CVs, logs and code into public AI chatbots. Those prompts contain names, ID numbers, phone numbers, IBANs, API keys and passwords — and once sent, they live on someone else's servers.
+
+Banning AI doesn't work. **Promptonym lets you keep using it while your data stays with you.**
+
+**Prompt + pseudonym = Promptonym.** Every piece of personal data in your prompt gets a pseudonym (`[NAME_1]`, `[IBAN_1]` …) before it is sent. The AI works with the pseudonyms; when the answer comes back, you see the real values again — only on your screen. In privacy law this technique is called *pseudonymisation* (GDPR Art. 4(5), KVKK). You stay **promptonymous**.
+
+```
+ You type:      "Reply to Ahmet Yılmaz (TCKN 10000000146, 0532 123 45 67) about IBAN TR33 0006 1005 1978 6457 8413 26"
+ The AI sees:   "Reply to [NAME_1] (TCKN [TR_ID_1], [PHONE_1]) about IBAN [IBAN_1]"
+ AI answers:    "Dear [NAME_1], regarding the charge on [IBAN_1] …"
+ You see:       "Dear Ahmet Yılmaz, regarding the charge on TR33 0006 1005 1978 6457 8413 26 …"
+```
+
+## Two ways to use it
+
+| | 🧩 Browser extension | 🌐 Web app |
+|---|---|---|
+| Works on | chatgpt.com, gemini.google.com, claude.ai, Copilot, DeepSeek, Perplexity, Mistral, Grok, Poe, HuggingChat, Qwen, Meta AI, AI Studio | Any OpenAI-compatible endpoint: **Ollama, LM Studio, llama.cpp, Jan**, vLLM, or a cloud API with your own key |
+| How | Intercepts paste & send in the site's chat box | Its own chat UI + a "Mask & Restore" tool |
+| Network access | **None** (no host permissions, no `fetch`) | Only to the endpoint *you* configure |
+| Best for | Everyday use of public chatbots | Local/self-hosted models, teams, copy-paste workflows |
+
+## What it detects
+
+| Type | How | Placeholder |
+|---|---|---|
+| Person names | Turkish + English name dictionary, context (`Sayın`, `Dear`, `Name:`, `… adlı`), optional local-LLM layer | `[NAME_1]` |
+| Street addresses | Turkish (`Mah. … No: …`) and English (`12 Baker Street`) patterns | `[ADDRESS_1]` |
+| E-mail | Pattern | `[EMAIL_1]` |
+| Phone numbers | Turkish mobile + international E.164 | `[PHONE_1]` |
+| Turkish ID (TCKN) | **Checksum-validated** (also when split with spaces/dots) | `[TR_ID_1]` |
+| US SSN | Pattern with invalid-range filtering | `[SSN_1]` |
+| IBAN (all countries) | **mod-97 validated** | `[IBAN_1]` |
+| Payment cards | **Luhn validated** | `[CARD_1]` |
+| IMEI / IMSI | Luhn / MCC 286 | `[IMEI_1]` `[IMSI_1]` |
+| API keys & tokens | OpenAI, Anthropic, AWS, GitHub, GitLab, Slack, Google, Stripe, Hugging Face, JWT, private keys, `api_key=…` | `[API_KEY_1]` |
+| Passwords | `password: …`, `şifre=…`, connection strings | `[PASSWORD_1]` |
+| Private IPs & internal hosts | RFC1918 ranges, `*.internal`, `*.local`, `*.corp`, your own domains | `[IP_1]` `[HOST_1]` |
+| Your own terms | Company, client or project names you list | `[CUSTOM_1]` |
+| ⚠ Confidentiality labels, special-category data (health, religion, …) | Warned about, not masked | — |
+
+Checksums matter: a random 11-digit order number is **not** flagged as an ID; a random 16-digit number is **not** flagged as a card. Fewer false alarms means people actually keep it on.
+
+---
+
+## 🧩 Browser extension
+
+### Install (developer mode, 1 minute)
+
+1. Download this repository (`Code → Download ZIP`) and unzip it — or `git clone` it.
+2. Open `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select the `extension/` folder.
+5. Open ChatGPT, Gemini or Claude and paste something with personal data. 🎉
+
+> Works in Chrome, Edge, Brave, Opera, Arc and other Chromium browsers. Firefox support is on the roadmap.
+
+### How it behaves
+
+- **Paste** text with personal data → a dialog shows what was found and offers **Paste masked**.
+- **Send** (Enter or the send button) with personal data in the box → **Mask & send**, **Mask, let me review**, **Send as is** or **Cancel**.
+- Prefer zero clicks? Switch to **Mask automatically** in the popup.
+- **Replies**: placeholders are highlighted; **hover** to see the real value. The real value is drawn in a closed Shadow DOM tooltip, so it is never written into the chat site's page.
+- **Copy** (Ctrl/Cmd+C) text from a reply → your clipboard gets the real values.
+- Popup → **Restore a text**: paste any text with placeholders, get the original back.
+
+### Settings (popup)
+
+Per-site on/off · ask vs. auto-mask · reveal mode (hover / inline / off) · restore-on-copy · which data types to detect · always-mask word list · your internal domains · vault persistence · clear vault · language (EN/TR).
+
+---
+
+## 🌐 Web app (bring your own LLM)
+
+A single static page (`web/`) — host it anywhere (GitHub Pages is pre-configured) or just open it locally.
+
+- **Chat** with any OpenAI-compatible model. Your message is masked in the browser, sent to *your* endpoint, and the streamed answer is unmasked on the fly. Click **"What the model saw"** under any message to see exactly what left the page.
+- **Mask & Restore**: no model needed. Mask text, copy it into *any* AI tool, paste the answer back, get your real values back.
+- **Optional 2nd detection layer**: ask your *local* model to find names and addresses the rules missed. This layer is only allowed when the endpoint is `localhost` or a private network address, because it sees raw text.
+
+### Run it locally
+
+```bash
+git clone https://github.com/yusufturgut/promptonym && cd promptonym
+python3 -m http.server 8000      # then open http://localhost:8000/web/
+```
+
+### Connect a local model
+
+**Ollama**
+```bash
+ollama pull llama3.1
+OLLAMA_ORIGINS="*" ollama serve     # allow the web page to call Ollama (CORS)
+```
+Settings → Preset **Ollama** → `http://localhost:11434/v1` → **Test connection**.
+
+**LM Studio**: Developer tab → start server → enable **CORS** → preset **LM Studio** (`http://localhost:1234/v1`).
+**llama.cpp**: `llama-server -m model.gguf --port 8080` → preset **llama.cpp**.
+**Jan**: enable the local API server → preset **Jan** (`http://localhost:1337/v1`).
+
+> Tip: if your browser asks whether the page may access devices on your local network, allow it — that's how it reaches your local model.
+
+No model handy? `python3 tests/mock_llm.py` starts a tiny fake one on port 8799 that prints every request it receives — a nice way to *see* that only masked text arrives.
+
+### Deploy to GitHub Pages
+
+Push to `main`; the included workflow (`.github/workflows/pages.yml`) publishes `web/`. Enable it once under **Settings → Pages → Source: GitHub Actions**.
+
+---
+
+## 🔒 Privacy & security, in one paragraph
+
+There is no Promptonym server. Detection runs in your browser. The placeholder ↔ value map (the *vault*) lives in memory: in the extension it's `chrome.storage.session` (RAM, wiped when the browser closes — on-disk persistence is opt-in); in the web app it's the tab's memory (gone on reload). Settings stay in your browser's local storage. The extension has **no host permissions and makes no network requests**; the web app only talks to the endpoint you configure and its Content-Security-Policy blocks all third-party code. Read [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) for the details and the threat model — including what Promptonym does **not** protect against.
+
+## Architecture
+
+```
+core/promptonym-core.js   detection, validators, vault, mask/unmask  (shared, dependency-free)
+core/i18n.js             UI strings (EN/TR)
+extension/               Manifest V3 extension
+  content.js             paste/send interception, reveal-on-hover, copy-unmask (runs in the isolated world)
+  settings.js            settings + vault storage
+  popup.*                settings & restore tool
+  background.js          only enables in-memory session storage for the content script
+web/                     static web app (chat + mask/restore), no build step
+tests/                   core tests (browser or Node), extension harness, mock LLM
+scripts/build.sh         copies core into extension/ and web/, zips the extension into dist/
+```
+
+No frameworks, no bundler, no dependencies. Every line that touches your data is readable in a few minutes.
+
+## Development
+
+```bash
+./scripts/build.sh                 # sync core → extension/lib & web/lib, build dist/*.zip
+node tests/core.test.js            # unit tests (or open tests/index.html in a browser)
+python3 -m http.server 8000        # then open /tests/harness.html to try the extension logic without installing
+```
+
+Edit `core/` (not the copies in `extension/lib` / `web/lib`), then run `./scripts/build.sh`.
+
+## Roadmap
+
+- [ ] Firefox & Safari builds
+- [ ] Chrome Web Store / Edge Add-ons listing
+- [ ] File uploads (PDF, DOCX, XLSX) scanning
+- [ ] More locales & national ID formats (contributions welcome!)
+- [ ] In-browser NER model (WebGPU) as an optional extra layer
+- [ ] Team policy file (managed settings for organisations)
+
+## Contributing
+
+Issues and PRs are welcome — especially new country-specific detectors (with validators and tests), new chat sites, and translations. Please add a test in `tests/core.test.js` for every detector change. Never put real personal data in issues, tests or screenshots; use synthetic values.
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+## 🇹🇷 Türkçe
+
+> *Stay promptonymous.*
+
+**Promptonym** (prompt + pseudonym, yani "prompt'a takma ad"), ChatGPT, Gemini, Claude gibi açık yapay zekâ servislerini kişisel verini kaptırmadan kullanmanı sağlar. Ad soyad, T.C. kimlik no, telefon, IBAN, kart, adres, API anahtarı ve parola gibi veriler **tarayıcından çıkmadan önce** `[NAME_1]`, `[TR_ID_1]` gibi yer tutucularla değiştirilir; cevap geldiğinde gerçek değerler **sadece senin ekranında** geri açılır.
+
+- **Sunucu yok.** Hiçbir veri bize gelmez, çünkü bir sunucumuz yok. Her şey tarayıcında olur.
+- **Kasa bellekte.** Yer tutucu ↔ gerçek değer eşleşmesi eklentide tarayıcı belleğinde (`chrome.storage.session`) tutulur ve tarayıcı kapanınca silinir; web sürümünde ise sekme kapanınca/yenilenince silinir.
+- **Eklentinin ağ erişimi yok.** Hiçbir siteye istek atamaz; sadece sohbet sitelerindeki yazı kutusunu korur.
+- **Web sürümü kendi yerel LLM'inle çalışır** (Ollama, LM Studio, llama.cpp, Jan…). Mesaj tarayıcıda maskelenir, sadece senin belirlediğin adrese gider.
+- **Doğrulamalı tespit:** TCKN sağlama algoritması, IBAN mod-97 ve kart Luhn kontrolü sayesinde rastgele sayılar alarm üretmez.
+
+### Eklentiyi kur
+1. Depoyu indir (Code → Download ZIP) ve aç.
+2. `chrome://extensions` adresine git, sağ üstten **Geliştirici modu**nu aç.
+3. **Paketlenmemiş öğe yükle** → `extension/` klasörünü seç.
+4. ChatGPT / Gemini / Claude'u aç ve kişisel veri içeren bir metin yapıştır.
+
+### Web sürümünü yerel modelle kullan
+```bash
+python3 -m http.server 8000                 # http://localhost:8000/web/
+OLLAMA_ORIGINS="*" ollama serve             # Ollama'nın sayfaya izin vermesi için
+```
+Ayarlar → **Ollama** → **Bağlantıyı test et**. Model olmadan da **Maskele & Geri aç** sekmesiyle metni maskeleyip istediğin yapay zekâ aracına kopyalayabilir, cevabı geri yapıştırıp gerçek değerleri alabilirsin.
+
+Ayrıntılar: [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md)

@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Manual/E2E harness for the extension content script without installing it.
+     Simulates a chat page with a <textarea> composer and a contenteditable composer. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Promptonym harness</title>
+<style>
+  body { font: 15px system-ui; max-width: 760px; margin: 30px auto; padding: 0 16px; }
+  .box { border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin: 10px 0; min-height: 60px; }
+  textarea { width: 100%; }
+  #sent div { border-bottom: 1px dashed #ccc; padding: 6px 0; white-space: pre-wrap; }
+</style>
+<h1>Harness</h1>
+<form id="f1" onsubmit="return false">
+  <textarea id="ta" rows="4"></textarea>
+  <button type="button" id="send1" aria-label="Send message">Send</button>
+</form>
+<div>
+  <div id="ce" class="box" contenteditable="true"></div>
+  <button type="button" id="send2" data-testid="send-button">Send</button>
+</div>
+<h3>Sent to the "AI"</h3>
+<div id="sent"></div>
+<h3>Fake AI reply</h3>
+<div id="reply" class="box"></div>
+<script src="../core/promptonym-core.js"></script>
+<script src="../core/i18n.js"></script>
+<script src="../extension/settings.js"></script>
+<script src="harness-site.js"></script>
+<script src="../extension/content.js"></script>
+</html>

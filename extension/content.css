@@ -1,0 +1,5 @@
+/* Highlights placeholders in AI replies without touching the page's DOM (CSS Custom Highlight API). */
+::highlight(promptonym) {
+  background-color: rgba(91, 76, 240, 0.18);
+  color: inherit;
+}
