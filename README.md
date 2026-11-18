@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#-browser-extension">Browser extension</a> ·
-  <a href="#-web-app-bring-your-own-llm">Web app (local LLM)</a> ·
+  <a href="#-web-app-local-model-or-your-own-api-key">Web app (local model or your own API key)</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="#-türkçe">Türkçe</a>
@@ -44,7 +44,18 @@ Banning AI doesn't work. **Promptonym lets you keep using it while your data sta
 | Works on | chatgpt.com, gemini.google.com, claude.ai, Copilot, DeepSeek, Perplexity, Mistral, Grok, Poe, HuggingChat, Qwen, Meta AI, AI Studio | Any OpenAI-compatible endpoint: **Ollama, LM Studio, llama.cpp, Jan**, vLLM, or a cloud API with your own key |
 | How | Intercepts paste & send in the site's chat box | Its own chat UI + a "Mask & Restore" tool |
 | Network access | **None** (no host permissions, no `fetch`) | Only to the endpoint *you* configure |
-| Best for | Everyday use of public chatbots | Local/self-hosted models, teams, copy-paste workflows |
+| Best for | Everyday use of public chatbots | Local models, your own API key, copy-paste workflows |
+
+### Which one should I use?
+
+| Your situation | Use | What the AI provider sees |
+|---|---|---|
+| You use **ChatGPT, Gemini or Claude** in the browser (free or paid plan) | 🧩 **Extension** | Masked text only |
+| You have an **API key** (OpenAI, Gemini, OpenRouter, …) | 🌐 **Web app → Chat**, cloud preset | Masked text only |
+| **Nothing** may leave your computer | 🌐 **Web app → Chat** with a **local model** (Ollama, LM Studio, …) | Nothing, there is no provider |
+| You can't install anything | 🌐 **Web app → Mask & Restore**, then copy-paste into any AI tool | Masked text only |
+
+> **A chat subscription is not an API key.** ChatGPT Plus, Gemini Advanced or Claude Pro only work on their own websites and apps, so they can't be plugged into the web app; use the extension there. API keys are a separate, pay-per-use product from each provider.
 
 ## What it detects
 
@@ -108,11 +119,11 @@ Per-site on/off · ask vs. auto-mask · reveal mode (hover / inline / off) · re
 
 ---
 
-## 🌐 Web app (bring your own LLM)
+## 🌐 Web app (local model or your own API key)
 
 A single static page (`web/`) — host it anywhere (GitHub Pages is pre-configured) or just open it locally.
 
-- **Chat** with any OpenAI-compatible model. Your message is masked in the browser, sent to *your* endpoint, and the streamed answer is unmasked on the fly. Click **"What the model saw"** under any message to see exactly what left the page.
+- **Chat** with any OpenAI-compatible model: one running on your machine, or a cloud model through your own API key. Your message is masked in the browser, sent to *your* endpoint, and the streamed answer is unmasked on the fly. Click **"What the model saw"** under any message to see exactly what left the page.
 - **Mask & Restore**: no model needed. Mask text, copy it into *any* AI tool, paste the answer back, get your real values back.
 - **Optional Stage 2 detection (experimental)**: ask your *local* model to find names and addresses the rules missed. This layer is only allowed when the endpoint is `localhost` or a private network address, because it sees raw text.
 
@@ -137,6 +148,23 @@ Settings → Preset **Ollama** → `http://localhost:11434/v1` → **Test connec
 **Jan**: enable the local API server → preset **Jan** (`http://localhost:1337/v1`).
 
 > Tip: if your browser asks whether the page may access devices on your local network, allow it — that's how it reaches your local model.
+
+### Use a cloud model with your own API key
+
+Your key goes **straight from your browser to the provider**; there is no Promptonym server in between. Unless you tick *Remember the key*, it is forgotten when the tab closes. The provider receives only the masked text; real values are restored on your screen.
+
+| Provider | Preset | Base URL | Example model |
+|---|---|---|---|
+| OpenAI | **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| Google Gemini | **Google Gemini** | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
+| OpenRouter (Claude, GPT, Llama, Mistral… with one key) | **OpenRouter** | `https://openrouter.ai/api/v1` | `openrouter/auto` or e.g. an `anthropic/…` model |
+
+Settings → pick the preset → paste your API key → **Load list** to pick a model → **Test connection**.
+
+Good to know:
+- API usage is billed by the provider per token, separately from any chat subscription.
+- The model sees `[IBAN_1]`, not the IBAN. Writing, summarising and drafting replies work fine; questions that need the real value ("which bank is this IBAN?") can't be answered.
+- Stage 2 detection is **not** available with cloud endpoints, by design: it would send raw text. Only the rule-based Stage 1 runs.
 
 No model handy? `python3 tests/mock_llm.py` starts a tiny fake one on port 8799 that prints every request it receives — a nice way to *see* that only masked text arrives.
 
@@ -206,9 +234,20 @@ Issues and PRs are welcome — especially new country-specific detectors (with v
 - **Sunucu yok.** Hiçbir veri bize gelmez, çünkü bir sunucumuz yok. Her şey tarayıcında olur.
 - **Kasa bellekte.** Yer tutucu ↔ gerçek değer eşleşmesi eklentide tarayıcı belleğinde (`chrome.storage.session`) tutulur ve tarayıcı kapanınca silinir; web sürümünde ise sekme kapanınca/yenilenince silinir.
 - **Eklentinin ağ erişimi yok.** Hiçbir siteye istek atamaz; sadece sohbet sitelerindeki yazı kutusunu korur.
-- **Web sürümü kendi yerel LLM'inle çalışır** (Ollama, LM Studio, llama.cpp, Jan…). Mesaj tarayıcıda maskelenir, sadece senin belirlediğin adrese gider.
+- **Web sürümü yerel modelinle ya da kendi API anahtarınla çalışır.** Yerel model: Ollama, LM Studio, llama.cpp, Jan. Bulut API: OpenAI, Gemini, OpenRouter. Mesaj tarayıcıda maskelenir, sadece senin belirlediğin adrese gider.
 - **Doğrulamalı tespit (Aşama 1, kural tabanlı):** TCKN ve VKN kontrol hanesi, IBAN mod-97, kart/IMEI/ICCID Luhn, gerçek takvim tarihi, plaka il kodu, Türkiye alan kodları ve IP doğrulaması sayesinde rastgele sayılar, 0850 hatları, sürüm numaraları ya da toplantı tarihleri alarm üretmez.
 - **Aşama 2 (deneysel, isteğe bağlı):** web sürümünde kendi yerel modelin, kuralların kaçırdığı isim ve adresleri ikinci kez kontrol eder.
+
+### Hangisini kullanmalıyım?
+
+| Durumun | Kullan | Yapay zekâ sağlayıcısı ne görür |
+|---|---|---|
+| ChatGPT, Gemini ya da Claude'u tarayıcıda kullanıyorsun (ücretsiz ya da ücretli üyelik) | 🧩 **Eklenti** | Sadece maskeli metin |
+| **API anahtarın** var (OpenAI, Gemini, OpenRouter…) | 🌐 **Web sürümü → Sohbet**, bulut hazır ayarı | Sadece maskeli metin |
+| Hiçbir şey bilgisayarından **çıkmasın** | 🌐 **Web sürümü → Sohbet** + **yerel model** | Hiçbir şey, sağlayıcı yok |
+| Hiçbir şey kuramıyorsun | 🌐 **Web sürümü → Maskele & Geri aç**, sonra istediğin araca kopyala-yapıştır | Sadece maskeli metin |
+
+> **Sohbet aboneliği API anahtarı değildir.** ChatGPT Plus, Gemini Advanced ya da Claude Pro sadece kendi site ve uygulamalarında çalışır, web sürümüne bağlanamaz; onlar için eklentiyi kullan. API anahtarı her sağlayıcının ayrı, kullanım başına ücretlenen ürünüdür.
 
 ### Eklentiyi kur
 1. Depoyu indir (Code → Download ZIP) ve aç.
@@ -221,6 +260,17 @@ Issues and PRs are welcome — especially new country-specific detectors (with v
 python3 -m http.server 8000                 # http://localhost:8000/web/
 OLLAMA_ORIGINS="*" ollama serve             # Ollama'nın sayfaya izin vermesi için
 ```
-Ayarlar → **Ollama** → **Bağlantıyı test et**. Model olmadan da **Maskele & Geri aç** sekmesiyle metni maskeleyip istediğin yapay zekâ aracına kopyalayabilir, cevabı geri yapıştırıp gerçek değerleri alabilirsin.
+Ayarlar → **Ollama** → **Bağlantıyı test et**.
+
+### Web sürümünü kendi API anahtarınla kullan
+Ayarlar → hazır ayardan **OpenAI**, **Google Gemini** ya da **OpenRouter**'ı seç → API anahtarını yapıştır → **Listeyi getir** ile modeli seç → **Bağlantıyı test et**.
+
+- Anahtar tarayıcından **doğrudan sağlayıcıya** gider, arada Promptonym sunucusu yok. "Hatırla" işaretlenmedikçe sekme kapanınca unutulur.
+- Sağlayıcıya sadece maskeli metin gider; gerçek değerler senin ekranında geri konur.
+- API kullanımı sohbet aboneliğinden ayrı, token başına ücretlenir.
+- Model `[IBAN_1]` görür, gerçek IBAN'ı görmez. Metin yazma, özetleme, cevap taslağı sorunsuz çalışır; gerçek değere dayalı sorular ("bu IBAN hangi bankanın?") cevaplanamaz.
+- Aşama 2 tespiti bulut uç noktalarında bilerek kapalıdır, çünkü ham metni gönderirdi; sadece kural tabanlı Aşama 1 çalışır.
+
+Model olmadan da **Maskele & Geri aç** sekmesiyle metni maskeleyip istediğin yapay zekâ aracına kopyalayabilir, cevabı geri yapıştırıp gerçek değerleri alabilirsin.
 
 Ayrıntılar: [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md)

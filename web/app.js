@@ -14,6 +14,9 @@
     lmstudio: { baseUrl: "http://localhost:1234/v1",  model: "" },
     llamacpp: { baseUrl: "http://localhost:8080/v1",  model: "local" },
     jan:      { baseUrl: "http://localhost:1337/v1",  model: "" },
+    openai:     { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+    gemini:     { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
+    openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "openrouter/auto" },
     custom:   { baseUrl: "", model: "" },
   };
   const DEFAULTS = {
@@ -64,6 +67,7 @@
     document.documentElement.lang = lang;
     $("lang").value = S.lang;
     document.querySelectorAll("[data-i]").forEach((el) => (el.textContent = t(el.dataset.i)));
+    document.querySelectorAll("[data-i-label]").forEach((el) => (el.label = t(el.dataset.iLabel)));
     document.querySelectorAll("[data-ex]").forEach((el) => (el.textContent = t("examples")[Number(el.dataset.ex)]));
     $("input").placeholder = lang === "tr" ? "Mesajını yaz ya da yapıştır…  (Enter gönderir, Shift+Enter yeni satır)" : "Type or paste your message…  (Enter to send, Shift+Enter for a new line)";
     $("toolIn").placeholder = t("examples")[0];
@@ -146,7 +150,7 @@
     for (const w of warnings || []) container.append(el("span", "chip warn", "⚠ " + C.label(w.type, lang)));
   }
 
-  let conn = "unknown";   // "unknown" | "checking" | "ok" | "down"
+  let conn = "unknown";   // "unknown" | "checking" | "ok" | "down" | "auth"
   let probeSeq = 0;
 
   function renderStatus() {
@@ -154,6 +158,7 @@
     if (!S.baseUrl || !S.model) { st.textContent = t("noLLM"); st.className = "status warn"; return; }
     const vars = { url: S.baseUrl, model: S.model };
     if (conn === "down") { st.textContent = t("unreachable", vars); st.className = "status warn"; return; }
+    if (conn === "auth") { st.textContent = t("authFail", vars); st.className = "status warn"; return; }
     if (conn !== "ok") { st.textContent = t("checking", vars); st.className = "status"; return; }
     st.textContent = t("connected", vars) + (isLocalUrl(S.baseUrl) ? " · 🔒 local" : " · " + t("remoteNote"));
     st.className = "status";
@@ -169,7 +174,7 @@
       const timer = setTimeout(() => ctrl.abort(), 4000);
       const r = await fetch(S.baseUrl.replace(/\/+$/, "") + "/models", { headers: headers(), signal: ctrl.signal, referrerPolicy: "no-referrer" });
       clearTimeout(timer);
-      if (seq === probeSeq) conn = r.ok ? "ok" : "down";
+      if (seq === probeSeq) conn = r.ok ? "ok" : (r.status === 401 || r.status === 403) ? "auth" : "down";
     } catch (e) {
       if (seq === probeSeq) conn = "down";
     }
@@ -484,7 +489,7 @@
 
   async function listModels() {
     const r = await fetch(S.baseUrl.replace(/\/+$/, "") + "/models", { headers: headers(), referrerPolicy: "no-referrer" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { status: r.status });
     const j = await r.json();
     return (j.data || j.models || []).map((m) => m.id || m.name).filter(Boolean);
   }
@@ -496,12 +501,12 @@
       const ids = await listModels();
       const dl = $("models");
       dl.replaceChildren(...ids.map((id) => { const o = document.createElement("option"); o.value = id; return o; }));
-      if (ids.length && !ids.includes(S.model)) { S.model = ids[0]; $("model").value = S.model; saveSettings(); renderStatus(); }
+      if (ids.length && !S.model) { S.model = ids[0]; $("model").value = S.model; saveSettings(); renderStatus(); }
       conn = "ok"; renderStatus();
       res.textContent = t("testOk", { n: ids.length });
       res.className = "ok";
     } catch (err) {
-      conn = "down"; renderStatus();
+      conn = err && (err.status === 401 || err.status === 403) ? "auth" : "down"; renderStatus();
       res.textContent = t("testFail", { msg: err && err.name === "TypeError" ? t("errCors", { url: S.baseUrl }) : err.message });
       res.className = "warn";
     }

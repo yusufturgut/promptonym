@@ -99,10 +99,17 @@
       <div class="form">
         <label><span data-i="preset"></span>
           <select id="preset">
-            <option value="ollama">Ollama</option>
-            <option value="lmstudio">LM Studio</option>
-            <option value="llamacpp">llama.cpp server</option>
-            <option value="jan">Jan</option>
+            <optgroup data-i-label="presetLocal">
+              <option value="ollama">Ollama</option>
+              <option value="lmstudio">LM Studio</option>
+              <option value="llamacpp">llama.cpp server</option>
+              <option value="jan">Jan</option>
+            </optgroup>
+            <optgroup data-i-label="presetCloud">
+              <option value="openai">OpenAI (API key)</option>
+              <option value="gemini">Google Gemini (API key)</option>
+              <option value="openrouter">OpenRouter: Claude, GPT, Llama… (API key)</option>
+            </optgroup>
             <option value="custom">OpenAI-compatible (custom)</option>
           </select>
         </label>
