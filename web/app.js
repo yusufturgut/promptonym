@@ -146,11 +146,34 @@
     for (const w of warnings || []) container.append(el("span", "chip warn", "⚠ " + C.label(w.type, lang)));
   }
 
+  let conn = "unknown";   // "unknown" | "checking" | "ok" | "down"
+  let probeSeq = 0;
+
   function renderStatus() {
     const st = $("status");
     if (!S.baseUrl || !S.model) { st.textContent = t("noLLM"); st.className = "status warn"; return; }
-    st.textContent = t("connected", { url: S.baseUrl, model: S.model }) + (isLocalUrl(S.baseUrl) ? " · 🔒 local" : " · " + t("remoteNote"));
+    const vars = { url: S.baseUrl, model: S.model };
+    if (conn === "down") { st.textContent = t("unreachable", vars); st.className = "status warn"; return; }
+    if (conn !== "ok") { st.textContent = t("checking", vars); st.className = "status"; return; }
+    st.textContent = t("connected", vars) + (isLocalUrl(S.baseUrl) ? " · 🔒 local" : " · " + t("remoteNote"));
     st.className = "status";
+  }
+
+  /** Quietly checks whether the configured endpoint answers. Sends no user content. */
+  async function probe() {
+    const seq = ++probeSeq;
+    if (!S.baseUrl || !S.model) { renderStatus(); return; }
+    conn = "checking"; renderStatus();
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      const r = await fetch(S.baseUrl.replace(/\/+$/, "") + "/models", { headers: headers(), signal: ctrl.signal, referrerPolicy: "no-referrer" });
+      clearTimeout(timer);
+      if (seq === probeSeq) conn = r.ok ? "ok" : "down";
+    } catch (e) {
+      if (seq === probeSeq) conn = "down";
+    }
+    if (seq === probeSeq) renderStatus();
   }
 
   // ------------------------------------------------------------------
@@ -282,6 +305,7 @@
         a.bubble.classList.remove("typing");
         renderRestored(a.bubble, acc);
         history.push({ role: "assistant", content: acc });
+        if (conn !== "ok") { conn = "ok"; renderStatus(); }
         addSawToggle(a.meta, () => acc);
       } catch (err) {
         a.bubble.classList.remove("typing");
@@ -289,6 +313,7 @@
         const msg = err && err.name === "TypeError" ? t("errCors", { url: S.baseUrl }) : t("err", { msg: err.message || String(err) });
         a.bubble.textContent = msg;
         history.pop(); // drop the unanswered user turn from context
+        if (err && err.name === "TypeError") { conn = "down"; renderStatus(); }
       }
     } finally {
       sending = false;
@@ -445,11 +470,11 @@
     const p = PRESETS[S.preset];
     if (p.baseUrl) S.baseUrl = p.baseUrl;
     if (p.model !== undefined && (p.model || S.preset === "custom")) S.model = p.model;
-    fillSettings(); saveSettings(); renderStatus();
+    fillSettings(); saveSettings(); probe();
   });
-  $("baseUrl").addEventListener("change", (e) => { S.baseUrl = e.target.value.trim(); checkRemote(); saveSettings(); renderStatus(); });
-  $("model").addEventListener("change", (e) => { S.model = e.target.value.trim(); saveSettings(); renderStatus(); });
-  $("apiKey").addEventListener("change", (e) => { apiKey = e.target.value.trim(); saveSettings(); });
+  $("baseUrl").addEventListener("change", (e) => { S.baseUrl = e.target.value.trim(); checkRemote(); saveSettings(); probe(); });
+  $("model").addEventListener("change", (e) => { S.model = e.target.value.trim(); saveSettings(); probe(); });
+  $("apiKey").addEventListener("change", (e) => { apiKey = e.target.value.trim(); saveSettings(); probe(); });
   $("rememberKey").addEventListener("change", (e) => { S.rememberKey = e.target.checked; saveSettings(); });
   $("sysPrompt").addEventListener("change", (e) => { S.sysPrompt = e.target.value; saveSettings(); });
   $("llmDetect").addEventListener("change", (e) => { S.llmDetect = e.target.checked; saveSettings(); });
@@ -472,9 +497,11 @@
       const dl = $("models");
       dl.replaceChildren(...ids.map((id) => { const o = document.createElement("option"); o.value = id; return o; }));
       if (ids.length && !ids.includes(S.model)) { S.model = ids[0]; $("model").value = S.model; saveSettings(); renderStatus(); }
+      conn = "ok"; renderStatus();
       res.textContent = t("testOk", { n: ids.length });
       res.className = "ok";
     } catch (err) {
+      conn = "down"; renderStatus();
       res.textContent = t("testFail", { msg: err && err.name === "TypeError" ? t("errCors", { url: S.baseUrl }) : err.message });
       res.className = "warn";
     }
@@ -486,4 +513,5 @@
   fillSettings();
   applyLang();
   renderVault();
+  probe();
 })();
