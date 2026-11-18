@@ -5,6 +5,7 @@
     en: {
       // shared
       appTagline: "Stay promptonymous. The AI only sees pseudonyms.",
+      themeLabel: "Appearance", themeAuto: "◐ Auto", themeLight: "☀ Light", themeDark: "☾ Dark",
       found: "Personal data found",
       warnOnly: "Sensitive content detected",
       foundIntro: "These values would be sent to {site}. Promptonym can replace them with placeholders and put the real values back into the reply on your screen.",
@@ -54,6 +55,7 @@
     },
     tr: {
       appTagline: "Stay promptonymous. Yapay zekâ sadece takma adları görür.",
+      themeLabel: "Görünüm", themeAuto: "◐ Otomatik", themeLight: "☀ Açık", themeDark: "☾ Koyu",
       found: "Kişisel veri bulundu",
       warnOnly: "Hassas içerik tespit edildi",
       foundIntro: "Bu değerler {site} sitesine gidecek. Promptonym bunları yer tutucularla değiştirebilir ve gelen cevapta gerçek değerleri sadece senin ekranında geri açar.",

@@ -15,6 +15,7 @@
     customTerms: [],
     internalDomains: [],
     lang: "auto",
+    theme: "auto",
   };
 
   const hasChrome = typeof chrome !== "undefined" && chrome.storage && chrome.storage.local;

@@ -20,7 +20,7 @@
     custom:   { baseUrl: "", model: "" },
   };
   const DEFAULTS = {
-    lang: "auto", preset: "ollama", baseUrl: PRESETS.ollama.baseUrl, model: PRESETS.ollama.model,
+    lang: "auto", theme: "auto", preset: "ollama", baseUrl: PRESETS.ollama.baseUrl, model: PRESETS.ollama.model,
     sysPrompt: "", llmDetect: false, rememberKey: false, types: {}, customTerms: [], internalDomains: [],
   };
   const LS_KEY = "promptonym.settings";
@@ -62,6 +62,13 @@
   // ------------------------------------------------------------------
   // i18n
   // ------------------------------------------------------------------
+  function applyTheme() {
+    const th = S.theme === "light" || S.theme === "dark" ? S.theme : "";
+    if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+    $("theme").value = S.theme || "auto";
+  }
+  applyTheme();
+
   function applyLang() {
     lang = globalThis.PromptonymI18n.detectLang(S.lang);
     document.documentElement.lang = lang;
@@ -160,7 +167,7 @@
     if (conn === "down") { st.textContent = t("unreachable", vars); st.className = "status warn"; return; }
     if (conn === "auth") { st.textContent = t("authFail", vars); st.className = "status warn"; return; }
     if (conn !== "ok") { st.textContent = t("checking", vars); st.className = "status"; return; }
-    st.textContent = t("connected", vars) + (isLocalUrl(S.baseUrl) ? " · 🔒 local" : " · " + t("remoteNote"));
+    st.textContent = t("connected", vars) + (isLocalUrl(S.baseUrl) ? " · local" : " · " + t("remoteNote"));
     st.className = "status";
   }
 
@@ -193,7 +200,7 @@
     const r = C.detect(text, detectOpts());
     live.replaceChildren();
     if (!r.spans.length && !r.warnings.length) { live.append(el("span", "ok", "✓ " + t("liveNone"))); return; }
-    if (r.spans.length) live.append(el("span", "acc", "🔒 " + t("liveSome", { n: r.spans.length })));
+    if (r.spans.length) live.append(el("span", "acc", "● " + t("liveSome", { n: r.spans.length })));
     const types = [...new Set(r.spans.map((s) => C.label(s.type, lang)))].join(", ");
     if (types) live.append(el("span", "mut", " · " + types));
     if (r.warnings.length) live.append(el("span", "warn", " · ⚠ " + r.warnings.map((w) => C.label(w.type, lang)).join(", ")));
@@ -486,6 +493,7 @@
   $("custom").addEventListener("change", (e) => { S.customTerms = lines(e.target.value); saveSettings(); updateLive(); });
   $("domains").addEventListener("change", (e) => { S.internalDomains = lines(e.target.value); saveSettings(); updateLive(); });
   $("lang").addEventListener("change", (e) => { S.lang = e.target.value; saveSettings(); applyLang(); checkRemote(); });
+  $("theme").addEventListener("change", (e) => { S.theme = e.target.value; saveSettings(); applyTheme(); });
 
   async function listModels() {
     const r = await fetch(S.baseUrl.replace(/\/+$/, "") + "/models", { headers: headers(), referrerPolicy: "no-referrer" });

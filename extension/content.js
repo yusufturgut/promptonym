@@ -44,6 +44,7 @@
       if (changes.cr_settings) {
         S = await St.loadSettings();
         lang = I.detectLang(S.lang);
+        if (ui) applyTheme(ui.wrap);
         scheduleReveal();
       }
       const vk = changes[St.vaultKey(HOST)];
@@ -454,40 +455,47 @@
   const STYLE = `
     :host { all: initial; }
     * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    .wrap { --bg:#ffffff; --fg:#16141f; --mut:#6b6880; --line:#e7e5ef; --acc:#5b4cf0; --acc2:#4537d6; --soft:#f3f1ff; --warn:#b45309; --warnbg:#fff7ed; --ok:#047857; }
+    .wrap { --bg:#ffffff; --fg:#18181b; --mut:#64646f; --line:#e6e6ea; --line2:#d4d4da; --acc:#4f46e5; --acc2:#4338ca; --soft:#f1f1f4;
+      --mint:#14b88a; --mintsoft:#e8f7f1; --mintink:#0b7a5c; --warn:#9a4d07; --warnbg:#fff7eb; --ok:#0b7a5c; }
     @media (prefers-color-scheme: dark) {
-      .wrap { --bg:#17151f; --fg:#f2f0fa; --mut:#a19db6; --line:#2c2938; --acc:#8b7fff; --acc2:#a59bff; --soft:#221f33; --warn:#fbbf24; --warnbg:#2a2113; --ok:#34d399; }
+      .wrap:not([data-theme="light"]) { --bg:#17181b; --fg:#ececef; --mut:#9d9da8; --line:#27282d; --line2:#34353b; --acc:#8c86ff; --acc2:#a19cff; --soft:#1d1e22;
+        --mint:#34d3a6; --mintsoft:#11251f; --mintink:#5fe0bb; --warn:#f1c27a; --warnbg:#251e12; --ok:#5fe0bb; }
     }
-    .back { position: fixed; inset: 0; background: rgba(10,8,20,.45); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade .12s ease-out; }
+    .wrap[data-theme="dark"] { --bg:#17181b; --fg:#ececef; --mut:#9d9da8; --line:#27282d; --line2:#34353b; --acc:#8c86ff; --acc2:#a19cff; --soft:#1d1e22;
+        --mint:#34d3a6; --mintsoft:#11251f; --mintink:#5fe0bb; --warn:#f1c27a; --warnbg:#251e12; --ok:#5fe0bb; }
+    .back { position: fixed; inset: 0; background: rgba(10,10,14,.45); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade .12s ease-out; }
     .card { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--bg); color: var(--fg);
-      border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 64px rgba(0,0,0,.28); padding: 20px; }
-    .head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
-    .logo { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg,#7a6bff,#4537d6); display:grid; place-items:center; color:#fff; font-size: 15px; font-weight: 700; flex: none; }
-    h2 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -.01em; }
+      border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.22); padding: 18px 20px; }
+    .head { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+    .logo { position: relative; width: 26px; height: 26px; border-radius: 7px; background: #5b4ee8; flex: none; }
+    .logo::before { content: ""; position: absolute; left: 5px; top: 6px; width: 16px; height: 11px; border-radius: 3px; background: #fff; }
+    .logo::after { content: ""; position: absolute; left: 9px; top: 10px; width: 8px; height: 3px; border-radius: 2px; background: #2dd9a8; }
+    h2 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: -.01em; }
     p { font-size: 13.5px; line-height: 1.5; color: var(--mut); margin: 6px 0 14px; }
     ul { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
     li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 9px 12px; font-size: 13px; border-top: 1px solid var(--line); align-items: center; }
     li:first-child { border-top: 0; }
     .lbl { color: var(--mut); font-size: 11.5px; display:block; }
     .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display:block; }
-    .tok { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--soft); color: var(--acc); padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+    .tok { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--mintsoft); color: var(--mintink); padding: 3px 8px; border-radius: 6px; white-space: nowrap; font-weight: 500; }
     li.w { background: var(--warnbg); }
     li.w .tok { background: transparent; color: var(--warn); }
     details { margin: 0 0 14px; font-size: 13px; }
     summary { cursor: pointer; color: var(--mut); }
     pre { white-space: pre-wrap; word-break: break-word; background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; max-height: 180px; overflow: auto; margin: 8px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); }
     .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-    button { font: inherit; font-size: 13.5px; border-radius: 10px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--fg); }
+    button { font: inherit; font-size: 13.5px; font-weight: 550; border-radius: 10px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line2); background: transparent; color: var(--fg); }
     button:hover { background: var(--soft); }
     button.pri { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
-    button.pri:hover { background: var(--acc2); }
+    button.pri:hover { background: var(--acc2); border-color: var(--acc2); }
     button.ghost { color: var(--mut); }
     button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-    .note { font-size: 11.5px; color: var(--ok); margin: 12px 0 0; display:flex; gap:6px; align-items:center; }
+    .note { font-size: 11.5px; color: var(--ok); margin: 14px 0 0; display:flex; gap:7px; align-items:center; }
+    .note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); flex: none; }
     .toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
-    .toast { background: var(--fg); color: var(--bg); padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.2); animation: up .16s ease-out; }
+    .toast { background: #1f2024; color: #f2f2f4; border-left: 3px solid #34d3a6; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.2); animation: up .16s ease-out; }
     .toast.warn { background: var(--warnbg); color: var(--warn); border: 1px solid currentColor; }
-    .tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); padding: 6px 9px; border-radius: 8px; font-size: 12.5px; max-width: 360px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+    .tip { position: fixed; pointer-events: none; background: #1f2024; color: #fff; padding: 6px 9px; border-radius: 8px; font-size: 12.5px; max-width: 360px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
     .tip small { display:block; opacity:.7; font-size: 10.5px; }
     @keyframes fade { from { opacity: 0 } }
     @keyframes up { from { opacity: 0; transform: translateY(6px) } }
@@ -504,12 +512,18 @@
     return el;
   }
 
+  function applyTheme(wrap) {
+    const th = S && (S.theme === "light" || S.theme === "dark") ? S.theme : "";
+    if (th) wrap.dataset.theme = th; else delete wrap.dataset.theme;
+  }
+
   function getUI() {
     if (ui && ui.host.isConnected) return ui;
     const host = document.createElement("promptonym-ui");
     host.style.cssText = "all:initial;position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;";
     const root = host.attachShadow({ mode: "closed" });
     const wrap = h("div", { class: "wrap" });
+    applyTheme(wrap);
     root.append(h("style", null, STYLE), wrap);
     const toasts = h("div", { class: "toasts" });
     wrap.append(toasts);
@@ -581,7 +595,7 @@
         hasSpans && res.warnings.length ? h("p", null, T("warnNote")) : null,
         preview ? h("details", null, h("summary", null, T("preview")), h("pre", null, preview.text)) : null,
         h("div", { class: "btns" }, btns),
-        h("div", { class: "note" }, "🔒 ", T("localNote")));
+        h("div", { class: "note" }, T("localNote")));
 
       const back = h("div", { class: "back", onclick: (e) => { if (e.target === back) done("cancel"); } }, card);
       u.wrap.append(back);

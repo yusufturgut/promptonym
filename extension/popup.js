@@ -27,6 +27,12 @@
     lang = I.detectLang(S.lang);
     document.documentElement.lang = lang;
     $("lang").value = S.lang || "auto";
+    const th = S.theme === "light" || S.theme === "dark" ? S.theme : "";
+    if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+    const ts = $("theme");
+    ts.options[0].textContent = T("themeAuto"); ts.options[1].textContent = T("themeLight"); ts.options[2].textContent = T("themeDark");
+    ts.value = S.theme || "auto";
+    $("themeLabel").textContent = T("themeLabel");
     $("tagline").textContent = T("appTagline");
     $("host").textContent = host || "—";
     $("siteLabel").textContent = T("enabledHere");
@@ -98,6 +104,7 @@
   const lines = (v) => v.split("\n").map((s) => s.trim()).filter(Boolean);
 
   $("lang").addEventListener("change", (e) => { S.lang = e.target.value; save(); render(); });
+  $("theme").addEventListener("change", (e) => { S.theme = e.target.value; save(); render(); });
   $("siteOn").addEventListener("change", (e) => {
     const set = new Set(S.disabledSites);
     if (e.target.checked) { set.delete(host); S.enabled = true; } else set.add(host);

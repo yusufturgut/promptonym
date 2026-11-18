@@ -8,9 +8,9 @@
 </head>
 <body>
   <header>
-    <img src="icons/icon48.png" alt="" width="28" height="28">
+    <img src="icons/icon48.png" alt="" width="32" height="32">
     <div class="brand">
-      <strong>Promptonym</strong>
+      <strong>Prompt<em>onym</em></strong>
       <span id="tagline"></span>
     </div>
     <select id="lang" aria-label="Language">
@@ -52,6 +52,9 @@
 
   <section>
     <h3 id="settingsTitle"></h3>
+    <label class="field"><span id="themeLabel"></span>
+      <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select>
+    </label>
     <label class="field"><span id="modeLabel"></span>
       <select id="mode"><option value="ask"></option><option value="auto"></option></select>
     </label>

@@ -11,27 +11,32 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <img src="icon.png" alt="" width="30" height="30">
-      <div>
-        <strong>Promptonym</strong>
-        <span data-i="tagline"></span>
+  <header class="band">
+    <div class="band-in">
+      <div class="brand">
+        <img src="icon.png" alt="" width="36" height="36">
+        <div>
+          <strong>Prompt<em>onym</em></strong>
+          <span data-i="tagline"></span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="pill ok"><i class="dot"></i><span data-i="badge"></span></span>
+        <select id="theme" aria-label="Theme">
+          <option value="auto" data-i="themeAuto"></option><option value="light" data-i="themeLight"></option><option value="dark" data-i="themeDark"></option>
+        </select>
+        <select id="lang" aria-label="Language">
+          <option value="auto">Auto</option><option value="en">EN</option><option value="tr">TR</option>
+        </select>
       </div>
     </div>
-    <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="chat" aria-selected="true" data-i="tabChat"></button>
-      <button role="tab" data-tab="tool" data-i="tabTool"></button>
-      <button role="tab" data-tab="settings" data-i="tabSettings"></button>
-      <button role="tab" data-tab="privacy" data-i="tabPrivacy"></button>
-    </nav>
-    <div class="right">
-      <span class="badge" data-i="badge"></span>
-      <select id="lang" aria-label="Language">
-        <option value="auto">Auto</option><option value="en">EN</option><option value="tr">TR</option>
-      </select>
-    </div>
   </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="chat" aria-selected="true" data-i="tabChat"></button>
+    <button role="tab" data-tab="tool" data-i="tabTool"></button>
+    <button role="tab" data-tab="settings" data-i="tabSettings"></button>
+    <button role="tab" data-tab="privacy" data-i="tabPrivacy"></button>
+  </nav>
 
   <!-- CHAT -->
   <main id="tab-chat" class="tab">
@@ -41,6 +46,13 @@
         <div class="empty" id="empty">
           <h1 data-i="emptyTitle"></h1>
           <p data-i="emptyText"></p>
+          <ol class="flow">
+            <li><span class="n">1</span><b data-i="flow1"></b><code>Ahmet Yılmaz · TR33 0006…</code></li>
+            <li><span class="n">2</span><b data-i="flow2"></b><code class="m">[NAME_1] · [IBAN_1]</code></li>
+            <li><span class="n">3</span><b data-i="flow3"></b><code class="m">… [NAME_1] … [IBAN_1] …</code></li>
+            <li><span class="n">4</span><b data-i="flow4"></b><code>… Ahmet Yılmaz … TR33 0006… …</code></li>
+          </ol>
+          <h3 class="exh" data-i="tryOne"></h3>
           <div class="examples">
             <button class="ex" data-ex="0"></button>
             <button class="ex" data-ex="1"></button>

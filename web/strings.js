@@ -5,7 +5,10 @@
     en: {
       tagline: "Stay promptonymous.",
       tabChat: "Chat", tabTool: "Mask & Restore", tabSettings: "Settings", tabPrivacy: "Privacy",
-      badge: "🔒 Runs in your browser",
+      badge: "Runs in your browser",
+      themeAuto: "◐ Auto", themeLight: "☀ Light", themeDark: "☾ Dark",
+      flow1: "You write", flow2: "Masked in your browser", flow3: "The AI sees placeholders", flow4: "You see real values",
+      tryOne: "Try an example",
       emptyTitle: "Talk to AI. Keep your data.",
       emptyText: "Type or paste anything. Names, IDs, phone numbers, IBANs, keys and passwords are replaced with placeholders before your message leaves this page — and put back when the answer arrives.",
       examples: [
@@ -76,7 +79,10 @@
     tr: {
       tagline: "Stay promptonymous.",
       tabChat: "Sohbet", tabTool: "Maskele & Geri aç", tabSettings: "Ayarlar", tabPrivacy: "Gizlilik",
-      badge: "🔒 Tarayıcında çalışır",
+      badge: "Tarayıcında çalışır",
+      themeAuto: "◐ Otomatik", themeLight: "☀ Açık", themeDark: "☾ Koyu",
+      flow1: "Sen yazarsın", flow2: "Tarayıcında maskelenir", flow3: "Yapay zekâ yer tutucuyu görür", flow4: "Sen gerçeğini görürsün",
+      tryOne: "Bir örnek dene",
       emptyTitle: "Yapay zekâyla konuş. Verin sende kalsın.",
       emptyText: "İstediğini yaz ya da yapıştır. İsimler, kimlik numaraları, telefonlar, IBAN'lar, anahtarlar ve parolalar mesajın bu sayfadan çıkmadan önce yer tutucularla değiştirilir, cevap geldiğinde geri konur.",
       examples: [
