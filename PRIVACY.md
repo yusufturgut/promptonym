@@ -52,7 +52,7 @@ The maintainers never see your prompts, your personal data, your settings or eve
 
 The optional *2nd detection layer* sends the **unmasked** text to your model so it can find names. To prevent accidental leaks, it is refused unless the endpoint is `localhost` or a private-network address (10.x, 172.16–31.x, 192.168.x, `*.local`).
 
-If you use the GitHub Pages copy, GitHub serves the static files and may keep standard web-server logs (IP address, user agent) under [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). Your prompts are never sent to GitHub. To avoid even that, run the page from your own computer.
+If you use a hosted copy of the web app, that host serves the static files and may keep standard web-server logs (IP address, user agent) under its own privacy policy. Your prompts are never sent to it. To avoid even that, run the page from your own computer.
 
 ## 4. Third parties
 

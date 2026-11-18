@@ -121,7 +121,7 @@ Per-site on/off · ask vs. auto-mask · reveal mode (hover / inline / off) · re
 
 ## 🌐 Web app (local model or your own API key)
 
-A single static page (`web/`) — host it anywhere (GitHub Pages is pre-configured) or just open it locally.
+A single static page (`web/`). Run it on your own computer, or host the static files anywhere you like.
 
 - **Chat** with any OpenAI-compatible model: one running on your machine, or a cloud model through your own API key. Your message is masked in the browser, sent to *your* endpoint, and the streamed answer is unmasked on the fly. Click **"What the model saw"** under any message to see exactly what left the page.
 - **Mask & Restore**: no model needed. Mask text, copy it into *any* AI tool, paste the answer back, get your real values back.
@@ -167,10 +167,6 @@ Good to know:
 - Stage 2 detection is **not** available with cloud endpoints, by design: it would send raw text. Only the rule-based Stage 1 runs.
 
 No model handy? `python3 tests/mock_llm.py` starts a tiny fake one on port 8799 that prints every request it receives — a nice way to *see* that only masked text arrives.
-
-### Deploy to GitHub Pages
-
-Push to `main`; the included workflow (`.github/workflows/pages.yml`) publishes `web/`. Enable it once under **Settings → Pages → Source: GitHub Actions**.
 
 ---
 
