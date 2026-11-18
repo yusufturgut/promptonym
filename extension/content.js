@@ -578,6 +578,7 @@
         h("div", { class: "head" }, h("div", { class: "logo" }, "P"), h("h2", null, hasSpans ? T("found") : T("warnOnly"))),
         h("p", null, hasSpans ? T("foundIntro", { site: SITE }) : T("warnIntro")),
         items,
+        hasSpans && res.warnings.length ? h("p", null, T("warnNote")) : null,
         preview ? h("details", null, h("summary", null, T("preview")), h("pre", null, preview.text)) : null,
         h("div", { class: "btns" }, btns),
         h("div", { class: "note" }, "🔒 ", T("localNote")));

@@ -48,24 +48,36 @@ Banning AI doesn't work. **Promptonym lets you keep using it while your data sta
 
 ## What it detects
 
+**Stage 1 — rules, always on, no AI.** Patterns plus algorithmic validation (check digits, mod-97, Luhn, real calendar dates, IP ranges, Turkish province and area codes), a name dictionary and context words. It runs in well under a millisecond and is what the tests measure.
+**Stage 2 — optional, experimental (web app only).** Your *local* LLM double-checks for names and addresses the rules missed. Off by default.
+
 | Type | How | Placeholder |
 |---|---|---|
-| Person names | Turkish + English name dictionary, context (`Sayın`, `Dear`, `Name:`, `… adlı`), optional local-LLM layer | `[NAME_1]` |
+| Person names | Turkish + English name dictionary, context (`Sayın`, `Dear`, `Name:`, `… adlı`), optional Stage 2 | `[NAME_1]` |
 | Street addresses | Turkish (`Mah. … No: …`) and English (`12 Baker Street`) patterns | `[ADDRESS_1]` |
 | E-mail | Pattern | `[EMAIL_1]` |
-| Phone numbers | Turkish mobile + international E.164 | `[PHONE_1]` |
+| Phone numbers | Turkish mobile, Turkish landline (**validated area codes**, 0850/0444 ignored), international E.164 | `[PHONE_1]` |
 | Turkish ID (TCKN) | **Checksum-validated** (also when split with spaces/dots) | `[TR_ID_1]` |
+| Turkish tax ID (VKN) | Context + **check digit** | `[TAX_ID_1]` |
+| Passport / ID card serial | Context (`pasaport`, `passport`, `seri no`) | `[PASSPORT_1]` `[ID_SERIAL_1]` |
+| Date of birth | Context (`doğum tarihi`, `DOB`, `born on`, `… doğumlu`) + **real calendar date** | `[BIRTH_DATE_1]` |
+| Customer / account number | Context (`müşteri no`, `account number`, …) | `[CUSTOMER_NO_1]` |
 | US SSN | Pattern with invalid-range filtering | `[SSN_1]` |
 | IBAN (all countries) | **mod-97 validated** | `[IBAN_1]` |
 | Payment cards | **Luhn validated** | `[CARD_1]` |
-| IMEI / IMSI | Luhn / MCC 286 | `[IMEI_1]` `[IMSI_1]` |
-| API keys & tokens | OpenAI, Anthropic, AWS, GitHub, GitLab, Slack, Google, Stripe, Hugging Face, JWT, private keys, `api_key=…` | `[API_KEY_1]` |
+| Card CVV / expiry | Context (`CVV`, `CVC`, `exp`, `SKT`) + plausible expiry year | `[CARD_SECURITY_1]` |
+| IMEI / IMSI / ICCID (SIM) | Luhn / MCC 286 / `89` prefix + Luhn | `[IMEI_1]` `[IMSI_1]` `[ICCID_1]` |
+| IP addresses | **Validated** IPv4 (private and public) and public IPv6; version numbers like `3.12.1.0 version` ignored | `[IP_1]` |
+| MAC address | Pattern (all-zero / broadcast ignored) | `[MAC_1]` |
+| GPS coordinates | Pattern + **range check** | `[LOCATION_1]` |
+| Licence plates (TR) | **Province code 01–81** + letter/digit rules; unit-like matches (`10 GB 500`) skipped without context | `[PLATE_1]` |
+| API keys & tokens | OpenAI, Anthropic, AWS, GitHub, GitLab, Slack, Google (API + OAuth), Stripe, Hugging Face, npm, SendGrid, Azure, JWT, private keys, `api_key=…` | `[API_KEY_1]` |
 | Passwords | `password: …`, `şifre=…`, connection strings | `[PASSWORD_1]` |
-| Private IPs & internal hosts | RFC1918 ranges, `*.internal`, `*.local`, `*.corp`, your own domains | `[IP_1]` `[HOST_1]` |
+| Internal hosts | `*.internal`, `*.local`, `*.corp`, `*.lan`, your own domains | `[HOST_1]` |
 | Your own terms | Company, client or project names you list | `[CUSTOM_1]` |
-| ⚠ Confidentiality labels, special-category data (health, religion, …) | Warned about, not masked | — |
+| ⚠ Confidentiality labels, special-category data (health, religion, ethnicity, union membership, …) | Warned about, **not** masked. This is the content itself, so masking cannot hide it. | — |
 
-Checksums matter: a random 11-digit order number is **not** flagged as an ID; a random 16-digit number is **not** flagged as a card. Fewer false alarms means people actually keep it on.
+Validation matters: a random 11-digit order number is **not** flagged as an ID, a 10-digit invoice number is **not** a phone number, `0850 222 0 600` is a business line, `15.03.2026` without birth context is just a date, and `99 ABC 123` is not a plate (there is no province 99). Fewer false alarms means people actually keep it on.
 
 ---
 
@@ -102,7 +114,7 @@ A single static page (`web/`) — host it anywhere (GitHub Pages is pre-configur
 
 - **Chat** with any OpenAI-compatible model. Your message is masked in the browser, sent to *your* endpoint, and the streamed answer is unmasked on the fly. Click **"What the model saw"** under any message to see exactly what left the page.
 - **Mask & Restore**: no model needed. Mask text, copy it into *any* AI tool, paste the answer back, get your real values back.
-- **Optional 2nd detection layer**: ask your *local* model to find names and addresses the rules missed. This layer is only allowed when the endpoint is `localhost` or a private network address, because it sees raw text.
+- **Optional Stage 2 detection (experimental)**: ask your *local* model to find names and addresses the rules missed. This layer is only allowed when the endpoint is `localhost` or a private network address, because it sees raw text.
 
 ### Run it locally
 
@@ -171,6 +183,7 @@ Edit `core/` (not the copies in `extension/lib` / `web/lib`), then run `./script
 - [ ] Chrome Web Store / Edge Add-ons listing
 - [ ] File uploads (PDF, DOCX, XLSX) scanning
 - [ ] More locales & national ID formats (contributions welcome!)
+- [ ] Stage 2: local-LLM verification (confirm/reject rule findings, catch free-form names and addresses), measured on a public test set
 - [ ] In-browser NER model (WebGPU) as an optional extra layer
 - [ ] Team policy file (managed settings for organisations)
 
@@ -194,7 +207,8 @@ Issues and PRs are welcome — especially new country-specific detectors (with v
 - **Kasa bellekte.** Yer tutucu ↔ gerçek değer eşleşmesi eklentide tarayıcı belleğinde (`chrome.storage.session`) tutulur ve tarayıcı kapanınca silinir; web sürümünde ise sekme kapanınca/yenilenince silinir.
 - **Eklentinin ağ erişimi yok.** Hiçbir siteye istek atamaz; sadece sohbet sitelerindeki yazı kutusunu korur.
 - **Web sürümü kendi yerel LLM'inle çalışır** (Ollama, LM Studio, llama.cpp, Jan…). Mesaj tarayıcıda maskelenir, sadece senin belirlediğin adrese gider.
-- **Doğrulamalı tespit:** TCKN sağlama algoritması, IBAN mod-97 ve kart Luhn kontrolü sayesinde rastgele sayılar alarm üretmez.
+- **Doğrulamalı tespit (Aşama 1, kural tabanlı):** TCKN ve VKN kontrol hanesi, IBAN mod-97, kart/IMEI/ICCID Luhn, gerçek takvim tarihi, plaka il kodu, Türkiye alan kodları ve IP doğrulaması sayesinde rastgele sayılar, 0850 hatları, sürüm numaraları ya da toplantı tarihleri alarm üretmez.
+- **Aşama 2 (deneysel, isteğe bağlı):** web sürümünde kendi yerel modelin, kuralların kaçırdığı isim ve adresleri ikinci kez kontrol eder.
 
 ### Eklentiyi kur
 1. Depoyu indir (Code → Download ZIP) ve aç.

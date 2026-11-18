@@ -44,7 +44,7 @@
   test("password", () => { has("şifre: Kis2024!", "PASSWORD"); has("password=hunter22", "PASSWORD"); has("postgres://app:S3cret@db:5432/x", "PASSWORD"); });
   test("private IP + internal host", () => { has("server 10.0.12.5 down", "IP"); has("db01.acme.internal is slow", "HOST"); });
   test("custom internal domain", () => has("see wiki.acme.lan", "HOST", { internalDomains: ["acme.lan"] }));
-  test("public IP ignored", () => hasNot("8.8.8.8", "IP"));
+  test("public IP is personal data too", () => has("client IP 8.8.8.8 hit the API", "IP"));
   test("Turkish name (dictionary)", () => has("Müşterimiz Ahmet Yılmaz aradı", "NAME"));
   test("Turkish name with suffix", () => has("Ahmet Yılmaz'a cevap yaz", "NAME"));
   test("upper-case name", () => has("MEHMET DEMİR adına", "NAME"));
@@ -62,6 +62,81 @@
   test("clean text has no findings", () => {
     const r = C.detect("Bana Python'da bir listeyi nasıl sıralarım, kısaca anlat?");
     eq(r.spans.length + r.warnings.length, 0);
+  });
+
+  // extended types (ported from the rule engine's wider test set)
+  const V = C.validators;
+  const validIccid = (() => { const body = "899001" + "4".repeat(12); for (let c = 0; c < 10; c++) if (V.luhnValid(body + c)) return body + c; })();
+  test("new validators", () => {
+    eq([V.taxIdValid("1637368312"), V.taxIdValid("1637368313"), V.taxIdValid("123")], [true, false, false]);
+    eq([V.iccidValid(validIccid), V.iccidValid("8990010000000000001")], [true, false]);
+    eq([V.ipv4Kind("8.8.8.8"), V.ipv4Kind("192.168.1.1"), V.ipv4Kind("127.0.0.1"), V.ipv4Kind("300.1.1.1")], ["public", "private", null, null]);
+    eq([V.ipv6Public("2001:4860:4860::8888"), V.ipv6Public("fe80::1"), V.ipv6Public("::1")], [true, false, false]);
+    eq([V.birthDateValid("29", "02", "2000"), V.birthDateValid("31", "02", "1985"), V.birthDateValid("15", "Mart", "1990"), V.birthDateValid("01", "01", "2999")], [true, false, true, false]);
+    eq([V.plateValid("34", "ABC", "123"), V.plateValid("99", "ABC", "123"), V.plateValid("34", "A", "12")], [true, false, false]);
+    eq([V.coordValid("41.0082", "28.9784"), V.coordValid("95.1", "28.9")], [true, false]);
+  });
+  const found = (text, type, value) => {
+    const r = C.detect(text).spans;
+    if (!r.some((s) => s.type === type && s.value === value)) throw new Error(`${type} "${value}" not found in "${text}" → ${JSON.stringify(r.map((s) => [s.type, s.value]))}`);
+  };
+  [
+    ["VKN: 1637368312 olan firma", "TAX_ID", "1637368312"],
+    ["Tax ID: 1637368312", "TAX_ID", "1637368312"],
+    ["Ev telefonu 0212 555 12 34", "PHONE", "0212 555 12 34"],
+    ["Ofis (0216) 444 55 66", "PHONE", "(0216) 444 55 66"],
+    ["Pasaport no: U12345678", "PASSPORT", "U12345678"],
+    ["Passport number: U12345678", "PASSPORT", "U12345678"],
+    ["Kimlik kartı seri no A12B34567", "ID_SERIAL", "A12B34567"],
+    ["doğum tarihi 12.03.1985", "BIRTH_DATE", "12.03.1985"],
+    ["15 Mart 1990 doğumlu", "BIRTH_DATE", "15 Mart 1990"],
+    ["DOB: 12/03/1985", "BIRTH_DATE", "12/03/1985"],
+    ["born on 4 July 1976", "BIRTH_DATE", "4 July 1976"],
+    ["müşteri no: 4567891", "CUSTOMER_NO", "4567891"],
+    ["account number 99887766", "CUSTOMER_NO", "99887766"],
+    ["34 ABC 123 plakalı araç", "PLATE", "34 ABC 123"],
+    ["CVV: 123", "CARD_SECURITY", "123"],
+    ["son kullanma 12/27", "CARD_SECURITY", "12/27"],
+    ["exp 08/29", "CARD_SECURITY", "08/29"],
+    ["Sunucu 8.8.8.8.", "IP", "8.8.8.8"],
+    ["IPv6 2001:4860:4860::8888", "IP", "2001:4860:4860::8888"],
+    ["MAC 00:1A:2B:3C:4D:5E", "MAC", "00:1A:2B:3C:4D:5E"],
+    ["Konum 41.008238, 28.978359", "LOCATION", "41.008238, 28.978359"],
+    ["anahtar sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWx", "API_KEY", "sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWx"],
+    ["token glpat-AbCdEfGhIjKlMnOpQrSt12", "API_KEY", "glpat-AbCdEfGhIjKlMnOpQrSt12"],
+    ["npm token npm_abcdefghijklmnopqrstuvwxyz0123456789", "API_KEY", "npm_abcdefghijklmnopqrstuvwxyz0123456789"],
+  ].forEach(([text, type, value]) => test(`detects ${type}: ${text}`, () => found(text, type, value)));
+  test("detects ICCID", () => found(`ICCID ${validIccid} olan SIM`, "ICCID", validIccid));
+
+  const TRAP_TYPES = ["TAX_ID", "PHONE", "IP", "BIRTH_DATE", "PLATE", "LOCATION", "CARD_SECURITY"];
+  [
+    "Fatura no 2161234567 için ödeme durumu",
+    "0850 222 00 00 çağrı merkezi",
+    "Python 3.12.1.0 sürümü",
+    "Upgrade to version 10.2.0.1 today",
+    "Toplantı 15.03.2026 saat 14:30",
+    "doğum tarihi 31.02.1985",
+    "99 ABC 123",
+    "Vergi no 1637368313",
+    "Ölçüm 12.5, 13.75 ve 14.125",
+    "Sunucu sürümü v2.4.1 ile uyumlu mu",
+    "34 numaralı toplantı odası",
+    "Kampanya kodu ABC123 ile indirim",
+    "Plan includes 10 GB 500 minutes",
+    "Google DNS gibi genel DNS servisleri",
+  ].forEach((text) => test(`no false alarm: ${text}`, () => {
+    const bad = C.detect(text).spans.filter((s) => TRAP_TYPES.includes(s.type));
+    if (bad.length) throw new Error(JSON.stringify(bad.map((s) => [s.type, s.value])));
+  }));
+  test("private IP is still caught", () => found("192.168.1.1 sunucusu", "IP", "192.168.1.1"));
+  test("HIV in upper case is a warning", () => eq(C.detect("Hastanın HIV testi pozitif").warnings.map((w) => w.type), ["SENSITIVE"]));
+  test("different spellings share one placeholder", () => {
+    eq(C.protect("Plaka 34 ABC 123 ve 34ABC123; MAC 00:1A:2B:3C:4D:5E ve 00-1a-2b-3c-4d-5e").masked,
+      "Plaka [PLATE_1] ve [PLATE_1]; MAC [MAC_1] ve [MAC_1]");
+  });
+  test("new placeholders unmask", () => {
+    const p = C.protect("CVV: 123, VKN: 1637368312");
+    eq(C.unmask(p.masked, p.vault), "CVV: 123, VKN: 1637368312");
   });
 
   // masking
