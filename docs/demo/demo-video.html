@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promptonym Demo Video</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #08090a; color: #ececef; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 16px; min-height: 100vh; box-sizing: border-box; }
+  canvas { width: min(92vw, 78vh, 720px); height: auto; aspect-ratio: 1; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  button, select { font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 10px 16px; cursor: pointer;
+    border: 1px solid #34353b; background: #17181b; color: #ececef; }
+  button.pri { background: #8c86ff; border-color: #8c86ff; color: #0b0b10; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { font-size: 13px; color: #9d9da8; min-height: 18px; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<div class="bar">
+  <select id="lang"><option value="tr">Türkçe</option><option value="en">English</option></select>
+  <button id="play">▶ Önizle</button>
+  <button id="rec" class="pri">● Videoyu kaydet ve indir</button>
+</div>
+<div id="status">Kayıt videonun süresi kadar (~36 sn) sürer. Kayıt sırasında bu sekmeyi açık tut.</div>
+
+<script>
+"use strict";
+const W = 1080, H = 1080, SHIFT = 4, DUR = 30, SLOW = 1.2, REAL = DUR * SLOW; // SLOW: plays every scene this much slower (30 s → 36 s)
+// SHIFT: length of the "extension in the toolbar" intro
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const SANS = '-apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif';
+const MONO = '"SF Mono", Menlo, Consolas, monospace';
+const C = { bg: "#17181b", page: "#0c0d0f", fg: "#ececef", mut: "#9d9da8", line: "#27282d", line2: "#34353b",
+  acc: "#8c86ff", soft: "#1d1e22", mint: "#34d3a6", mintsoft: "#11251f", mintink: "#5fe0bb", bubble: "#26272d" };
+
+// ---------------------------------------------------------------- copy
+const L = {
+  tr: {
+    capIntro: "Tarayıcında çalışır: ChatGPT, Gemini, Claude ve diğerleri.", popTag: "Stay promptonymous.", popOn: "Bu sitede koruma", popPrivacy: "Sunucu yok. Analitik yok. Ağ erişimi yok.",
+    hook1: "Sohbete yazdığın her şey", hook2: "yapay zeka şirketinin sunucularına gider.", hook3: "Kişisel verin de.",
+    cap: ["Yapay zekayla her zamanki gibi rahatça konuş…", "Promptonym göndermeden önce yakalar.",
+      "Yapay zeka sadece yer tutucuları görür.", "Cevap da yer tutucularla gelir…",
+      "…gerçek değerler sadece senin ekranında açılır."],
+    title: "Yapay zeka sohbeti", placeholder: "Bir mesaj yaz…",
+    msg: ["Merhaba, ben ", { pii: "NAME_1", v: "John Doe" }, ". TC kimlik no ", { pii: "TR_ID_1", v: "10000000146" },
+      ", telefonum ", { pii: "PHONE_1", v: "+90 532 123 45 67" }, ", e-postam ", { pii: "EMAIL_1", v: "john.doe@ornek.com" },
+      ". Bu bilgilerle kısa bir iş başvuru e-postası yazar mısın?"],
+    reply: ["Elbette, işte taslak:\n\nSayın İK Ekibi,\nBen ", { pii: "NAME_1" }, "; ilanınızdaki pozisyona başvurmak istiyorum.\n\nİletişim: ",
+      { pii: "PHONE_1" }, " · ", { pii: "EMAIL_1" }, "\nSaygılarımla, ", { pii: "NAME_1" }],
+    found: "Kişisel veri bulundu",
+    intro: "Bu değerler yapay zeka sitesine gidecek. Promptonym bunları yer tutucularla değiştirebilir ve gelen cevapta gerçek değerleri sadece senin ekranında geri açar.",
+    labels: { NAME_1: "Ad soyad", TR_ID_1: "T.C. Kimlik No", PHONE_1: "Telefon", EMAIL_1: "E-posta" },
+    cancel: "Vazgeç", sendAnyway: "Olduğu gibi gönder", maskSend: "Maskele ve gönder",
+    localNote: "Kontrol cihazında yapıldı. Hiçbir yere bir şey gönderilmedi.",
+    toast: "4 değer maskelendi — yapay zeka sadece yer tutucuları görüyor.",
+    end1: "Kişisel veriler yapay zekaya ulaşmadan maskelenir,", end2: "yalnızca senin ekranında geri açılır.",
+    end3: "Açık kaynak · Ücretsiz · Gerçek verin cihazından çıkmaz",
+    end4: "Chrome · Brave · Edge · Opera · Arc",
+  },
+  en: {
+    capIntro: "Works in your browser: ChatGPT, Gemini, Claude and more.", popTag: "Stay promptonymous.", popOn: "Protection on this site", popPrivacy: "No servers. No analytics. No network access.",
+    hook1: "Everything you type into an AI chat", hook2: "goes to the AI company's servers.", hook3: "Your personal data included.",
+    cap: ["Talk to the AI just like you always do…", "Promptonym catches it before it leaves.",
+      "The AI only sees placeholders.", "The reply comes back with placeholders…",
+      "…and the real values reappear only on your screen."],
+    title: "AI chat", placeholder: "Write a message…",
+    msg: ["Hi, I'm ", { pii: "NAME_1", v: "John Doe" }, ". My ID number is ", { pii: "TR_ID_1", v: "10000000146" },
+      ", phone ", { pii: "PHONE_1", v: "+90 532 123 45 67" }, ", email ", { pii: "EMAIL_1", v: "john.doe@ornek.com" },
+      ". Can you write a short job application email with these details?"],
+    reply: ["Sure, here's a draft:\n\nDear Hiring Team,\nI'm ", { pii: "NAME_1" }, " and I'd like to apply for the open position.\n\nContact: ",
+      { pii: "PHONE_1" }, " · ", { pii: "EMAIL_1" }, "\nBest regards, ", { pii: "NAME_1" }],
+    found: "Personal data found",
+    intro: "These values would be sent to the AI site. Promptonym can replace them with placeholders and put the real values back into the reply on your screen.",
+    labels: { NAME_1: "Person name", TR_ID_1: "Turkish ID (TCKN)", PHONE_1: "Phone number", EMAIL_1: "E-mail" },
+    cancel: "Cancel", sendAnyway: "Send as is", maskSend: "Mask & send",
+    localNote: "Checked on your device. Nothing was sent anywhere.",
+    toast: "4 values masked — the AI only sees placeholders.",
+    end1: "Personal data is masked before it reaches the AI,", end2: "and restored only on your screen.",
+    end3: "Open source · Free · Your real data never leaves your device",
+    end4: "Chrome · Brave · Edge · Opera · Arc",
+  },
+};
+const params = new URLSearchParams(location.search);
+let lang = params.get("lang") === "en" ? "en" : "tr";
+let T = L[lang];
+const VALUES = { NAME_1: "John Doe", TR_ID_1: "10000000146", PHONE_1: "+90 532 123 45 67", EMAIL_1: "john.doe@ornek.com" };
+
+// ---------------------------------------------------------------- helpers
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const fadeWin = (t, a, b, f = .35) => Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b));
+const font = (w, s, mono) => `${w} ${s}px ${mono ? MONO : SANS}`;
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function textC(s, x, y, f, col) { ctx.font = f; ctx.fillStyle = col; ctx.textAlign = "center"; ctx.fillText(s, x, y); ctx.textAlign = "left"; }
+/* Centered text with the word "Promptonym" drawn in the brand colour. */
+function textBrand(s, x, y, f, col, brand) {
+  ctx.font = f; const parts = s.split(/(Promptonym)/);
+  let cx = x - ctx.measureText(s).width / 2;
+  for (const p of parts) { if (!p) continue; ctx.fillStyle = p === "Promptonym" ? brand : col; ctx.fillText(p, cx, y); cx += ctx.measureText(p).width; }
+}
+function wrap(s, maxW) {
+  const words = s.split(" "), lines = []; let cur = "";
+  for (const w of words) { const n = cur ? cur + " " + w : w; if (ctx.measureText(n).width > maxW && cur) { lines.push(cur); cur = w; } else cur = n; }
+  if (cur) lines.push(cur); return lines;
+}
+function logo(x, y, s) {
+  const k = s / 26;
+  ctx.fillStyle = "#5b4ee8"; rr(x, y, s, s, 7 * k); ctx.fill();
+  ctx.fillStyle = "#fff"; rr(x + 5 * k, y + 6 * k, 16 * k, 11 * k, 3 * k); ctx.fill();
+  ctx.fillStyle = "#2dd9a8"; rr(x + 9 * k, y + 10 * k, 8 * k, 3 * k, 2 * k); ctx.fill();
+}
+
+/* Rich text: strings + {pii} tokens. mode: "raw" (real values, optional warn highlight),
+   "masked" (token pills), or restore(i) -> 0..1 per token. reveal = visible char budget. */
+function rich(segs, x, y, maxW, o) {
+  const size = o.size, lh = o.lh;
+  const items = []; let ti = 0;
+  for (const s of segs) {
+    if (typeof s === "string") { for (const m of s.match(/\n| +|[^ \n]+/g) || []) items.push(m === "\n" ? { k: "nl" } : m[0] === " " ? { k: "sp", t: m } : { k: "w", t: m }); }
+    else if (o.mode === "raw") { const v = s.v || VALUES[s.pii]; v.split(/( )/).forEach((p) => p && items.push({ k: p === " " ? "sp" : "w", t: p, pii: true })); }
+    else items.push({ k: "tok", tok: s.pii, idx: ti++ });
+  }
+  let budget = o.reveal ?? Infinity, cx = 0, ly = y;
+  const base = font(o.weight || 400, size), mono = font(500, size * .82, true);
+  for (const it of items) {
+    if (budget <= 0) break;
+    if (it.k === "nl") { cx = 0; ly += lh; budget--; continue; }
+    let p = 0, w, label;
+    if (it.k === "tok") {
+      p = o.restore ? o.restore(it.idx) : 0;
+      if (p >= .5) { ctx.font = base; label = VALUES[it.tok]; w = ctx.measureText(label).width + 6; }
+      else { ctx.font = mono; label = it.tok; w = ctx.measureText(label).width + 20; }
+    } else { ctx.font = base; label = it.k === "sp" ? it.t : it.t.slice(0, Math.max(0, budget)); w = ctx.measureText(label).width; }
+    if (cx + w > maxW && cx > 0) { cx = 0; ly += lh; if (it.k === "sp") continue; }
+    const top = ly + (lh - size * 1.32) / 2, bl = ly + lh * .5 + size * .36;
+    if (it.k === "tok") {
+      const glow = Math.sin(Math.PI * p);
+      if (p >= .5) { ctx.fillStyle = "rgba(45,217,168,.24)"; rr(x + cx, top, w - 1, size * 1.32, 6); ctx.fill(); ctx.font = base; ctx.fillStyle = C.fg; ctx.fillText(label, x + cx + 3, bl); }
+      else { ctx.fillStyle = C.mintsoft; rr(x + cx, top, w - 2, size * 1.32, 8); ctx.fill(); ctx.font = mono; ctx.fillStyle = C.mintink; ctx.fillText(label, x + cx + 9, bl - 1); }
+      if (glow > .01) { ctx.fillStyle = `rgba(95,224,187,${glow * .55})`; rr(x + cx - 3, top - 3, w + 2, size * 1.32 + 6, 9); ctx.fill(); }
+      budget -= it.tok.length;
+    } else {
+      if (it.pii && o.warn > 0) { ctx.fillStyle = `rgba(241,194,122,${.3 * o.warn})`; ctx.fillRect(x + cx, top + 2, w, size * 1.32 - 4); }
+      ctx.font = base; ctx.fillStyle = o.color || C.fg; ctx.fillText(label, x + cx, bl);
+      budget -= it.t.length;
+    }
+    cx += w;
+  }
+  return { bottom: ly + lh, endX: x + cx, endY: ly };
+}
+const segLen = (segs) => segs.reduce((n, s) => n + (typeof s === "string" ? s.length : (s.v || s.pii).length), 0);
+
+function cursor(x, y, press) {
+  ctx.save(); ctx.translate(x, y); const s = press ? .88 : 1; ctx.scale(s * 1.5, s * 1.5);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 22); ctx.lineTo(6, 17); ctx.lineTo(10, 26); ctx.lineTo(14, 24); ctx.lineTo(10, 15.5); ctx.lineTo(17, 15.5); ctx.closePath();
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function ripple(x, y, k) { if (k <= 0 || k >= 1) return; ctx.strokeStyle = `rgba(255,255,255,${.6 * (1 - k)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 12 + 40 * k, 0, 7); ctx.stroke(); }
+
+// ---------------------------------------------------------------- scene
+const WX = 70, WY = 185, WW = 940, WH = 860, CHROME = 104, URL_TEXT = "chat-with-ai.app";
+const EXT_ICON = { x: WX + WW - 104, y: WY + 48 + 13, s: 30 };
+const REST = { x: 680, y: 975 }; // cursor resting spot inside the composer
+const COMP = { x: WX + 30, y: WY + WH - 190, w: WW - 60, h: 160 };
+const SEND = { x: COMP.x + COMP.w - 42, y: COMP.y + COMP.h - 42 };
+let priBtn = { x: 700, y: 760 };
+
+function frame(t) {
+  ctx.fillStyle = C.page; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W / 2, 260, 40, W / 2, 260, 900); g.addColorStop(0, "rgba(140,134,255,.10)"); g.addColorStop(1, "rgba(140,134,255,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // hook
+  const hk = fadeWin(t, 0, 3.4, .5);
+  if (hk > 0) {
+    ctx.globalAlpha = hk;
+    logo(W / 2 - 36, 300, 72);
+    ctx.font = font(650, 54); const hw = Math.max(...[T.hook1, T.hook2, T.hook3].map((s) => ctx.measureText(s).width));
+    const hf = hw > 900 ? Math.floor(54 * 900 / hw) : 54; // all three lines share one size
+    textC(T.hook1, W / 2, 490, font(650, hf), C.fg);
+    textC(T.hook2, W / 2, 560, font(650, hf), C.fg);
+    ctx.globalAlpha = hk * prog(t, .9, 1.4);
+    textC(T.hook3, W / 2, 660, font(650, hf), "#f1c27a");
+    ctx.globalAlpha = 1;
+  }
+
+  // window
+  const wa = fadeWin(t, 3.2, 21.6 + SHIFT, .5);
+  if (wa > 0) { ctx.save(); ctx.globalAlpha = wa; ctx.translate(0, (1 - out(prog(t, 3.2, 3.8))) * 30); chat(t - SHIFT, t); ctx.restore(); }
+
+  // captions: intro caption, then the original five shifted by SHIFT
+  const caps = [[3.5, 7.4, T.capIntro]].concat([[3.6, 7.6], [7.9, 11.4], [11.8, 14.6], [14.8, 17.4], [17.6, 21.4]].map(([a, b], i) => [a + SHIFT, b + SHIFT, T.cap[i]]));
+  caps.forEach(([a, b, s]) => { const k = fadeWin(t, a, b, .3); if (k > 0) { ctx.globalAlpha = k; let fs = 40; ctx.font = font(650, fs); const mw = ctx.measureText(s).width; if (mw > 940) fs = Math.floor(40 * 940 / mw); textBrand(s, W / 2, 120 + (1 - k) * 10, font(650, fs), C.fg, C.acc); ctx.globalAlpha = 1; } });
+
+  // end card
+  t -= SHIFT;
+  const ek = prog(t, 21.6, 22.3);
+  if (ek > 0) {
+    ctx.globalAlpha = ek; const dy = (1 - out(ek)) * 20;
+    logo(W / 2 - 50, 250 + dy, 100);
+    textC("Promptonym", W / 2, 460 + dy, font(700, 80), C.fg);
+    textC(T.end1, W / 2, 560 + dy, font(500, 36), C.fg);
+    textC(T.end2, W / 2, 610 + dy, font(500, 36), C.mint);
+    ctx.globalAlpha = ek * prog(t, 22.4, 23);
+    textC(T.end3, W / 2, 720, font(500, 28), C.mut);
+    textC(T.end4, W / 2, 768, font(500, 28), C.mut);
+    ctx.fillStyle = C.soft; ctx.strokeStyle = C.line2; ctx.lineWidth = 2; rr(W / 2 - 360, 840, 720, 76, 38); ctx.fill(); ctx.stroke();
+    textC("github.com/yusufturgut/promptonym", W / 2, 888, font(600, 30, true), C.fg);
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* Generic browser chrome: tab strip + toolbar with the pinned Promptonym icon. */
+function browserChrome(abs) {
+  ctx.fillStyle = "#0f1012"; ctx.fillRect(WX, WY, WW, 48);
+  ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(WX + 26 + i * 22, WY + 25, 7, 0, 7); ctx.fill(); });
+  // active tab
+  const tx = WX + 96, tw = 300;
+  ctx.fillStyle = "#1d1e22"; ctx.beginPath(); ctx.roundRect(tx, WY + 8, tw, 40, [12, 12, 0, 0]); ctx.fill();
+  ctx.fillStyle = C.acc; ctx.beginPath(); ctx.arc(tx + 24, WY + 28, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = "#1d1e22"; rr(tx + 19, WY + 24, 10, 7, 2); ctx.fill();
+  ctx.font = font(500, 17); ctx.fillStyle = C.fg; ctx.fillText(T.title, tx + 44, WY + 34);
+  ctx.strokeStyle = C.mut; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx + tw - 28, WY + 22); ctx.lineTo(tx + tw - 18, WY + 32); ctx.moveTo(tx + tw - 18, WY + 22); ctx.lineTo(tx + tw - 28, WY + 32); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx + tw + 22, WY + 20); ctx.lineTo(tx + tw + 22, WY + 36); ctx.moveTo(tx + tw + 14, WY + 28); ctx.lineTo(tx + tw + 30, WY + 28); ctx.stroke();
+  // toolbar
+  const ty = WY + 48;
+  ctx.fillStyle = "#1d1e22"; ctx.fillRect(WX, ty, WW, 56); ctx.fillStyle = C.line; ctx.fillRect(WX, ty + 56, WW, 2);
+  ctx.strokeStyle = C.mut; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  // nav icons: back, forward (disabled), reload
+  ctx.beginPath(); ctx.moveTo(WX + 38, ty + 28); ctx.lineTo(WX + 24, ty + 28); ctx.moveTo(WX + 30, ty + 21); ctx.lineTo(WX + 23, ty + 28); ctx.lineTo(WX + 30, ty + 35); ctx.stroke();
+  ctx.globalAlpha *= .45; ctx.beginPath(); ctx.moveTo(WX + 62, ty + 28); ctx.lineTo(WX + 76, ty + 28); ctx.moveTo(WX + 70, ty + 21); ctx.lineTo(WX + 77, ty + 28); ctx.lineTo(WX + 70, ty + 35); ctx.stroke(); ctx.globalAlpha /= .45;
+  ctx.beginPath(); ctx.arc(WX + 108, ty + 28, 8, -.6, 4.4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(WX + 114, ty + 17); ctx.lineTo(WX + 115, ty + 23); ctx.lineTo(WX + 109, ty + 23); ctx.stroke();
+  // omnibox
+  const ox = WX + 136, ow = WW - 136 - 150;
+  ctx.fillStyle = "#2a2b30"; rr(ox, ty + 9, ow, 38, 19); ctx.fill();
+  ctx.strokeStyle = C.mut; ctx.lineWidth = 2; rr(ox + 18, ty + 26, 12, 10, 2); ctx.stroke(); ctx.beginPath(); ctx.arc(ox + 24, ty + 25, 4, Math.PI, 0); ctx.stroke();
+  ctx.font = font(400, 18); ctx.fillStyle = C.fg; ctx.fillText(URL_TEXT, ox + 42, ty + 34);
+  // extensions: Promptonym pinned, then the generic puzzle icon, then profile
+  const glow = abs !== undefined ? Math.max(Math.sin(Math.PI * prog(abs, 3.9, 4.9)) * 1, abs > 4.6 && abs < 6.9 ? 1 : 0) : 0;
+  if (glow > 0) { ctx.fillStyle = `rgba(140,134,255,${.28 * glow})`; rr(EXT_ICON.x - 7, EXT_ICON.y - 7, EXT_ICON.s + 14, EXT_ICON.s + 14, 10); ctx.fill(); }
+  logo(EXT_ICON.x, EXT_ICON.y, EXT_ICON.s);
+  const px = WX + WW - 62, py = ty + 28; ctx.strokeStyle = C.mut; ctx.lineWidth = 2.2;
+  rr(px - 9, py - 7, 16, 16, 3); ctx.stroke(); ctx.beginPath(); ctx.arc(px - 1, py - 9, 3.2, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(px + 9, py + 1, 3.2, 0, 7); ctx.stroke();
+  ctx.fillStyle = "#5b4ee8"; ctx.beginPath(); ctx.arc(WX + WW - 28, py, 13, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = font(650, 14); ctx.textAlign = "center"; ctx.fillText("Y", WX + WW - 28, py + 5); ctx.textAlign = "left";
+  ctx.lineCap = "butt";
+}
+
+/* The extension's toolbar popup (same content as extension/popup.html, top part). */
+function popup(a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  const pw = 400, ph = 250, px = EXT_ICON.x + EXT_ICON.s + 10 - pw, py = WY + CHROME + 6;
+  const sc = .94 + .06 * a; ctx.translate(EXT_ICON.x + EXT_ICON.s, py); ctx.scale(sc, sc); ctx.translate(-(EXT_ICON.x + EXT_ICON.s), -py);
+  ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+  ctx.fillStyle = "#0f1012"; rr(px, py, pw, ph, 14); ctx.fill(); ctx.shadowColor = "transparent";
+  ctx.strokeStyle = C.line2; ctx.lineWidth = 1.5; ctx.stroke();
+  // header
+  ctx.fillStyle = C.bg; ctx.beginPath(); ctx.roundRect(px, py, pw, 74, [14, 14, 0, 0]); ctx.fill(); ctx.fillStyle = C.line; ctx.fillRect(px, py + 74, pw, 1.5);
+  logo(px + 18, py + 17, 40);
+  ctx.font = font(700, 21); ctx.fillStyle = C.fg; ctx.fillText("Promptonym", px + 72, py + 36);
+  ctx.font = font(400, 15); ctx.fillStyle = C.mut; ctx.fillText(T.popTag, px + 72, py + 57);
+  // site section
+  const sx = px + 14, sy = py + 88, sw = pw - 28;
+  ctx.fillStyle = C.bg; ctx.strokeStyle = C.line; rr(sx, sy, sw, 96, 12); ctx.fill(); ctx.stroke();
+  ctx.font = font(700, 19); ctx.fillStyle = C.fg; ctx.fillText(URL_TEXT, sx + 18, sy + 38);
+  ctx.font = font(400, 16); ctx.fillStyle = C.mut; ctx.fillText(T.popOn, sx + 18, sy + 64);
+  ctx.fillStyle = C.mint; rr(sx + sw - 74, sy + 30, 56, 32, 16); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(sx + sw - 34, sy + 46, 12, 0, 7); ctx.fill();
+  // footer
+  ctx.font = font(500, 15); ctx.fillStyle = C.mintink; ctx.fillText(T.popPrivacy, px + 20, py + ph - 26);
+  ctx.restore();
+}
+
+function chat(t, abs) {
+  ctx.fillStyle = C.bg; ctx.strokeStyle = C.line; ctx.lineWidth = 2; rr(WX, WY, WW, WH, 18); ctx.fill(); ctx.stroke();
+  ctx.save(); rr(WX, WY, WW, WH, 18); ctx.clip();
+  browserChrome(abs);
+
+  const sent = t >= 11.5;
+  // composer
+  ctx.fillStyle = C.soft; ctx.strokeStyle = sent || t < 2.85 ? C.line2 : C.acc; ctx.lineWidth = 2; rr(COMP.x, COMP.y, COMP.w, COMP.h, 20); ctx.fill(); ctx.stroke();
+  const total = segLen(T.msg), typed = sent ? 0 : Math.floor(total * prog(t, 3.8, 6.4));
+  if (typed > 0) {
+    const r = rich(T.msg, COMP.x + 22, COMP.y + 14, COMP.w - 100, { size: 24, lh: 34, mode: "raw", reveal: typed, warn: ease(prog(t, 7.25, 7.9)) });
+    if (t < 6.6 && Math.floor(t * 2.5) % 2 === 0) { ctx.fillStyle = C.acc; ctx.fillRect(r.endX + 2, r.endY + 6, 2.5, 26); }
+  } else { ctx.font = font(400, 24); ctx.fillStyle = C.mut; ctx.fillText(T.placeholder, COMP.x + 22, COMP.y + 46); }
+  const pressSend = t > 7.0 && t < 7.2;
+  ctx.fillStyle = C.acc; ctx.beginPath(); ctx.arc(SEND.x, SEND.y, pressSend ? 22 : 25, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#0b0b10"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(SEND.x, SEND.y + 10); ctx.lineTo(SEND.x, SEND.y - 10); ctx.moveTo(SEND.x - 8, SEND.y - 2); ctx.lineTo(SEND.x, SEND.y - 10); ctx.lineTo(SEND.x + 8, SEND.y - 2); ctx.stroke();
+
+  // sent message + reply
+  if (sent) {
+    const k = out(prog(t, 11.5, 11.9));
+    ctx.globalAlpha *= k;
+    const bw = 660, bx = WX + WW - 30 - bw, by = WY + CHROME + 30 + (1 - k) * 20;
+    ctx.font = font(400, 24);
+    const restoreFn = (i) => prog(t, 17.8 + i * .22, 18.3 + i * .22);
+    // measure bubble height with a dry run off-screen
+    ctx.save(); ctx.globalAlpha = 0; const m = rich(T.msg, bx + 24, by + 18, bw - 48, { size: 24, lh: 34, mode: "masked", restore: restoreFn }); ctx.restore();
+    ctx.fillStyle = C.bubble; rr(bx, by, bw, m.bottom - by + 18, 22); ctx.fill();
+    rich(T.msg, bx + 24, by + 18, bw - 48, { size: 24, lh: 34, mode: "masked", restore: restoreFn });
+    ctx.globalAlpha /= k || 1;
+
+    // reply
+    if (t >= 14.8) {
+      const ry = m.bottom + 50;
+      ctx.fillStyle = C.acc; ctx.beginPath(); ctx.arc(WX + 50, ry + 17, 16, 0, 7); ctx.fill();
+      ctx.fillStyle = "#0b0b10"; ctx.font = font(700, 17); ctx.textAlign = "center"; ctx.fillText("AI", WX + 50, ry + 23); ctx.textAlign = "left";
+      const rl = segLen(T.reply);
+      rich(T.reply, WX + 86, ry, WW - 140, { size: 24, lh: 34, mode: "masked", reveal: Math.floor(rl * prog(t, 15.0, 17.2)), restore: restoreFn });
+    }
+  }
+  // toast
+  const tk = fadeWin(t, 11.9, 14.6, .3);
+  if (tk > 0) {
+    ctx.globalAlpha *= tk; ctx.font = font(500, 21); const tw = ctx.measureText(T.toast).width + 48, tx = W / 2 - tw / 2, ty = COMP.y - 90 + (1 - tk) * 12;
+    ctx.fillStyle = "#1f2024"; rr(tx, ty, tw, 58, 14); ctx.fill(); ctx.fillStyle = "#34d3a6"; ctx.fillRect(tx, ty + 8, 4, 42);
+    ctx.fillStyle = "#f2f2f4"; ctx.fillText(T.toast, tx + 26, ty + 36);
+    ctx.globalAlpha /= tk || 1;
+  }
+
+  // dialog
+  const da = Math.min(out(prog(t, 7.9, 8.2)), 1 - prog(t, 11.35, 11.55));
+  if (da > 0) dialog(t, da);
+  // toolbar popup (intro): opens on the icon click, closes when the composer is clicked
+  popup(Math.min(out(prog(abs, 4.6, 4.85)), 1 - prog(abs, 6.85, 7.05)));
+  ctx.restore();
+
+  // intro cursor: toolbar icon → composer
+  if (abs < SHIFT + 3.6) {
+    const ix = EXT_ICON.x + 12, iy = EXT_ICON.y + 14; let x, y, pr = false;
+    if (abs < 3.9) { x = 700; y = 620; }
+    else if (abs < 4.5) { const k = ease(prog(abs, 3.9, 4.5)); x = 700 + (ix - 700) * k; y = 620 + (iy - 620) * k; }
+    else if (abs < 6.2) { x = ix; y = iy; pr = abs < 4.68; }
+    else { const k = ease(prog(abs, 6.2, 6.8)); x = ix + (REST.x - ix) * k; y = iy + (REST.y - iy) * k; pr = abs > 6.85 && abs < 7.0; }
+    ripple(EXT_ICON.x + EXT_ICON.s / 2, EXT_ICON.y + EXT_ICON.s / 2, prog(abs, 4.55, 5.05));
+    ripple(REST.x, REST.y, prog(abs, 6.85, 7.35));
+    if (abs > 3.5) cursor(x, y, pr);
+    return;
+  }
+
+  // cursor
+  let cx, cy, press = false;
+  if (t < 6.4) { cx = REST.x; cy = REST.y; }
+  else if (t < 7.0) { const k = ease(prog(t, 6.4, 6.95)); cx = REST.x + (SEND.x - 6 - REST.x) * k; cy = REST.y + (SEND.y - 4 - REST.y) * k; }
+  else if (t < 10.4) { cx = SEND.x - 6; cy = SEND.y - 4; press = t < 7.18; }
+  else if (t < 11.6) { const k = ease(prog(t, 10.4, 11.15)); cx = SEND.x - 6 + (priBtn.x - SEND.x + 6) * k; cy = SEND.y - 4 + (priBtn.y - SEND.y + 4) * k; press = t > 11.2 && t < 11.38; }
+  else { const k = ease(prog(t, 11.6, 12.4)); cx = priBtn.x + (880 - priBtn.x) * k; cy = priBtn.y + (H - 40 - priBtn.y) * k; }
+  ripple(SEND.x, SEND.y, prog(t, 7.0, 7.5));
+  ripple(priBtn.x, priBtn.y, prog(t, 11.2, 11.7));
+  if (t > 3.6 && t < 12.6) cursor(cx, cy, press);
+}
+
+function dialog(t, a) {
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.fillStyle = "rgba(6,6,9,.55)"; ctx.fillRect(WX, WY, WW, WH);
+  const dw = 780, dx = W / 2 - dw / 2, pad = 30; let y = 290;
+  const sc = .96 + .04 * a; ctx.translate(W / 2, 600); ctx.scale(sc, sc); ctx.translate(-W / 2, -600);
+  // layout pass to know height: fixed estimate
+  ctx.font = font(400, 21); const intro = wrap(T.intro, dw - pad * 2);
+  const rowsH = 4 * 76, h = pad + 40 + 16 + intro.length * 31 + 22 + rowsH + 26 + 58 + 22 + 30 + pad;
+  y = 600 - h / 2;
+  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+  ctx.fillStyle = C.bg; rr(dx, y, dw, h, 22); ctx.fill(); ctx.shadowColor = "transparent";
+  ctx.strokeStyle = C.line2; ctx.lineWidth = 2; ctx.stroke();
+  let cy = y + pad;
+  logo(dx + pad, cy, 40); ctx.font = font(650, 27); ctx.fillStyle = C.fg; ctx.fillText(T.found, dx + pad + 56, cy + 30);
+  cy += 40 + 16;
+  ctx.font = font(400, 21); ctx.fillStyle = C.mut; intro.forEach((l, i) => ctx.fillText(l, dx + pad, cy + 22 + i * 31));
+  cy += intro.length * 31 + 22;
+  // list
+  ctx.strokeStyle = C.line; ctx.lineWidth = 2; rr(dx + pad, cy, dw - pad * 2, rowsH, 16); ctx.stroke();
+  ["NAME_1", "TR_ID_1", "PHONE_1", "EMAIL_1"].forEach((k, i) => {
+    const ra = out(prog(t, 8.25 + i * .22, 8.6 + i * .22)), ry = cy + i * 76;
+    if (i) { ctx.fillStyle = C.line; ctx.fillRect(dx + pad, ry, dw - pad * 2, 2); }
+    ctx.globalAlpha = a * ra;
+    const sx = (1 - ra) * 16;
+    ctx.font = font(400, 17); ctx.fillStyle = C.mut; ctx.fillText(T.labels[k], dx + pad + 20 + sx, ry + 29);
+    ctx.font = font(500, 21, true); ctx.fillStyle = C.fg; ctx.fillText(VALUES[k], dx + pad + 20 + sx, ry + 57);
+    ctx.font = font(500, 19, true); const tw = ctx.measureText(k).width + 26, tx = dx + dw - pad - 20 - tw;
+    ctx.fillStyle = C.mintsoft; rr(tx, ry + 21, tw, 36, 9); ctx.fill(); ctx.fillStyle = C.mintink; ctx.fillText(k, tx + 13, ry + 46);
+    ctx.globalAlpha = a;
+  });
+  cy += rowsH + 26;
+  // buttons, right aligned
+  const btns = [[T.cancel, 0], [T.sendAnyway, 0], [T.maskSend, 1]];
+  ctx.font = font(600, 21); let bx = dx + dw - pad;
+  const pos = btns.map(([s]) => ctx.measureText(s).width + 40).reverse();
+  const xs = []; pos.forEach((w) => { bx -= w; xs.unshift([bx, w]); bx -= 12; });
+  btns.forEach(([s, pri], i) => {
+    const [x, w] = xs[i], hover = pri && t > 11.05;
+    ctx.fillStyle = pri ? (hover ? "#a19cff" : C.acc) : "transparent"; ctx.strokeStyle = pri ? ctx.fillStyle : C.line2; ctx.lineWidth = 2;
+    rr(x, cy, w, 58, 14); if (pri) ctx.fill(); ctx.stroke();
+    ctx.fillStyle = pri ? "#0b0b10" : C.fg; ctx.font = font(pri ? 650 : 600, 21); ctx.textAlign = "center"; ctx.fillText(s, x + w / 2, cy + 37); ctx.textAlign = "left";
+    if (pri) priBtn = { x: x + w / 2, y: cy + 29 };
+  });
+  cy += 58 + 22;
+  ctx.fillStyle = C.mint; ctx.beginPath(); ctx.arc(dx + pad + 6, cy + 12, 6, 0, 7); ctx.fill();
+  ctx.font = font(500, 18); ctx.fillStyle = C.mintink; ctx.fillText(T.localNote, dx + pad + 22, cy + 18);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- music (generated here, so no licence questions)
+/* Calm ambient bed: Am7 – Fmaj7 – C – G at 90 bpm, soft pads + bass + a light arpeggio,
+   plus small UI sounds synced to the animation. Everything is scheduled from t0. */
+const mf = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const BAR = 60 / 90 * 4;
+const CHORDS = [
+  { bass: 45, pad: [57, 60, 64, 67] }, // Am7
+  { bass: 41, pad: [53, 57, 60, 64] }, // Fmaj7
+  { bass: 48, pad: [55, 60, 64, 67] }, // C
+  { bass: 43, pad: [55, 59, 62, 67] }, // G
+];
+function impulse(ac, sec) {
+  const n = ac.sampleRate * sec, b = ac.createBuffer(2, n, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+  return b;
+}
+function buildAudio(ac, outs, t0) {
+  const master = ac.createGain(); master.gain.value = 0;
+  master.gain.setValueAtTime(0, t0); master.gain.linearRampToValueAtTime(.9, t0 + 1.2);
+  master.gain.setValueAtTime(.9, t0 + REAL - 2.2); master.gain.linearRampToValueAtTime(0, t0 + REAL);
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+  master.connect(comp); outs.forEach((o) => comp.connect(o));
+  const verb = ac.createConvolver(); verb.buffer = impulse(ac, 2.6); const wet = ac.createGain(); wet.gain.value = .35; verb.connect(wet); wet.connect(master);
+  const bus = (g) => { const n = ac.createGain(); n.gain.value = g; n.connect(master); n.connect(verb); return n; };
+  const padBus = bus(.10), bassBus = bus(.22), arpBus = bus(.07), sfxBus = bus(.22);
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900; lp.Q.value = .4; lp.connect(padBus);
+
+  function tone(dest, type, f, at, dur, a = .02, r = .3, peak = 1, detune = 0) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; o.detune.value = detune;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + a);
+    g.gain.setValueAtTime(peak, Math.max(at + a, at + dur - r)); g.gain.linearRampToValueAtTime(0, at + dur);
+    o.connect(g); g.connect(dest); o.start(at); o.stop(at + dur + .05);
+  }
+  const bars = Math.ceil(REAL / BAR);
+  for (let b = 0; b < bars; b++) {
+    const ch = CHORDS[b % 4], at = t0 + b * BAR, len = Math.min(BAR + .6, REAL - b * BAR + .2);
+    ch.pad.forEach((m) => { tone(lp, "sawtooth", mf(m), at, len, .8, .9, .5, -6); tone(lp, "sawtooth", mf(m), at, len, .8, .9, .5, 6); });
+    if (at - t0 > 3.2 * SLOW) tone(bassBus, "sine", mf(ch.bass), at, BAR, .05, .5, 1);
+    // arpeggio in 8ths once the demo starts, resting on the end card
+    if (at - t0 >= 3.2 * SLOW && at - t0 < (20 + SHIFT) * SLOW) {
+      const seq = [0, 1, 2, 3, 2, 1, 2, 3];
+      seq.forEach((k, i) => tone(arpBus, "triangle", mf(ch.pad[k] + 12), at + i * BAR / 8, .32, .005, .28, 1));
+    }
+  }
+  // UI sounds (times are in scene seconds, stretched by SLOW)
+  const T0 = t0, S = (x) => T0 + x * SLOW;
+  const click = (at) => { tone(sfxBus, "sine", 1800, at, .05, .002, .045, .6); tone(sfxBus, "sine", 900, at, .07, .002, .06, .5); };
+  const pop = (at) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(520, at); o.frequency.exponentialRampToValueAtTime(980, at + .12);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.7, at + .01); g.gain.exponentialRampToValueAtTime(.001, at + .3); o.connect(g); g.connect(sfxBus); o.start(at); o.stop(at + .35); };
+  const bell = (m, at) => { tone(sfxBus, "sine", mf(m), at, 1.2, .004, 1.1, .45); tone(sfxBus, "sine", mf(m + 12), at, .6, .004, .55, .12); };
+  click(S(4.55)); pop(S(4.6)); click(S(6.85));                                                    // toolbar icon, popup, composer focus
+  const s0 = SHIFT;
+  click(S(s0 + 7.0)); pop(S(s0 + 7.9));
+  [0, 1, 2, 3].forEach((i) => tone(sfxBus, "sine", mf(76 + i * 2), S(s0 + 8.25 + i * .22), .12, .004, .1, .25)); // rows appear
+  click(S(s0 + 11.2)); bell(81, S(s0 + 11.95));                                                                // mask & send, toast
+  [0, 1, 2, 3, 4, 5, 6].forEach((i) => bell([76, 79, 81, 84, 86, 88, 91][i], S(s0 + 17.8 + i * .22)));      // values restored
+  bell(69, S(s0 + 21.7)); bell(76, S(s0 + 21.75)); bell(81, S(s0 + 21.8));                                        // end card
+}
+
+// ---------------------------------------------------------------- playback / recording
+let raf = 0, start = 0, ac = null;
+/* Starts picture and sound together. extraOut: an extra audio node (the recorder's input). */
+function run(onEnd, ctxAudio, extraOut) {
+  cancelAnimationFrame(raf);
+  if (ac && ac !== ctxAudio) ac.close();
+  ac = ctxAudio || new AudioContext();
+  const lead = .15;
+  buildAudio(ac, extraOut ? [ac.destination, extraOut] : [ac.destination], ac.currentTime + lead);
+  start = performance.now() + lead * 1000;
+  const tick = () => { const t = (performance.now() - start) / 1000; frame(clamp(t / SLOW, 0, DUR)); if (t < REAL) raf = requestAnimationFrame(tick); else onEnd && onEnd(); };
+  tick();
+}
+const status = document.getElementById("status"), playB = document.getElementById("play"), recB = document.getElementById("rec");
+document.getElementById("lang").value = lang;
+document.getElementById("lang").onchange = (e) => { lang = e.target.value; T = L[lang]; frame(1.2); };
+playB.onclick = () => run();
+recB.onclick = async () => {
+  const types = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.42E01F,mp4a.40.2",
+    "video/webm;codecs=vp9,opus", "video/webm"];
+  const mime = types.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) { status.textContent = "Bu tarayıcı video kaydını desteklemiyor. Chrome ya da Brave'de aç."; return; }
+  if (ac) { ac.close(); ac = null; }
+  const actx = new AudioContext(); await actx.resume();
+  const dest = actx.createMediaStreamDestination();
+  frame(0);
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 10_000_000, audioBitsPerSecond: 192_000 }), chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
+    const url = URL.createObjectURL(new Blob(chunks, { type: mime.split(";")[0] }));
+    const a = document.createElement("a"); a.href = url; a.download = `promptonym-demo-${lang}.${ext}`; a.click();
+    status.textContent = ext === "mp4" ? "İndirildi: " + a.download : "WebM olarak indirildi (bu tarayıcı MP4 kaydedemiyor). LinkedIn için MP4'e çevirmek gerekir.";
+    playB.disabled = recB.disabled = false;
+  };
+  playB.disabled = recB.disabled = true; status.textContent = "Kaydediliyor… (~36 sn) Sekmeyi önde tut.";
+  rec.start(); run(() => setTimeout(() => rec.stop(), 300), actx, dest);
+};
+frame(1.2);
+</script>
+</body>
+</html>
