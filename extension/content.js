@@ -467,9 +467,7 @@
     .card { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--bg); color: var(--fg);
       border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.22); padding: 18px 20px; }
     .head { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
-    .logo { position: relative; width: 26px; height: 26px; border-radius: 7px; background: #5b4ee8; flex: none; }
-    .logo::before { content: ""; position: absolute; left: 5px; top: 6px; width: 16px; height: 11px; border-radius: 3px; background: #fff; }
-    .logo::after { content: ""; position: absolute; left: 9px; top: 10px; width: 8px; height: 3px; border-radius: 2px; background: #2dd9a8; }
+    .logo { width: 26px; height: 26px; flex: none; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%237a6bff'/><stop offset='1' stop-color='%234537d6'/></linearGradient></defs><rect width='100' height='100' rx='23' fill='url(%23g)'/><rect x='16' y='20' width='68' height='50' rx='13' fill='%23fff'/><path d='M30 69 27 84 46 69z' fill='%23fff'/><path d='M27 30h8v4.5h-3.5v21H35V60h-8z' fill='%234537d6'/><path d='M73 30h-8v4.5h3.5v21H65V60h8z' fill='%234537d6'/><rect x='40' y='40.5' width='20' height='9' rx='4' fill='%232bd9a8'/></svg>") center / contain no-repeat; }
     h2 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: -.01em; }
     p { font-size: 13.5px; line-height: 1.5; color: var(--mut); margin: 6px 0 14px; }
     ul { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
@@ -589,7 +587,7 @@
       }
 
       const card = h("div", { class: "card", role: "dialog", "aria-modal": "true", "aria-label": "Promptonym" },
-        h("div", { class: "head" }, h("div", { class: "logo" }, "P"), h("h2", null, hasSpans ? T("found") : T("warnOnly"))),
+        h("div", { class: "head" }, h("div", { class: "logo", "aria-hidden": "true" }), h("h2", null, hasSpans ? T("found") : T("warnOnly"))),
         h("p", null, hasSpans ? T("foundIntro", { site: SITE }) : T("warnIntro")),
         items,
         hasSpans && res.warnings.length ? h("p", null, T("warnNote")) : null,
