@@ -13,6 +13,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/yusufturgut/promptonym/releases/latest/download/promptonym-extension.zip"><img src="https://img.shields.io/badge/⬇_Download_the_extension-promptonym--extension.zip-5b4ee8?style=for-the-badge" alt="Download the extension" height="40"></a><br>
+  <sub>Chrome · Brave · Edge · Opera · Arc — <a href="#-browser-extension">install in 1 minute</a> · Chrome Web Store version coming soon</sub>
+</p>
+
+<p align="center">
   <a href="#-browser-extension">Browser extension</a> ·
   <a href="#-web-app-local-model-or-your-own-api-key">Web app (local model or your own API key)</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
@@ -101,10 +106,10 @@ Validation matters: a random 11-digit order number is **not** flagged as an ID, 
 
 ### Install (developer mode, 1 minute)
 
-1. Download this repository (`Code → Download ZIP`) and unzip it — or `git clone` it.
+1. [Download **promptonym-extension.zip**](https://github.com/yusufturgut/promptonym/releases/latest/download/promptonym-extension.zip) and unzip it. (Or clone the repo and use the `extension/` folder.)
 2. Open `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
 3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and select the `extension/` folder.
+4. Click **Load unpacked** and select the unzipped folder.
 5. Open ChatGPT, Gemini or Claude and paste something with personal data. 🎉
 
 > Works in Chrome, Edge, Brave, Opera, Arc and other Chromium browsers. Firefox support is on the roadmap.
@@ -253,9 +258,9 @@ Issues and PRs are welcome — especially new country-specific detectors (with v
 > **Sohbet aboneliği API anahtarı değildir.** ChatGPT Plus, Gemini Advanced ya da Claude Pro sadece kendi site ve uygulamalarında çalışır, web sürümüne bağlanamaz; onlar için eklentiyi kullan. API anahtarı her sağlayıcının ayrı, kullanım başına ücretlenen ürünüdür.
 
 ### Eklentiyi kur
-1. Depoyu indir (Code → Download ZIP) ve aç.
+1. [**promptonym-extension.zip** dosyasını indir](https://github.com/yusufturgut/promptonym/releases/latest/download/promptonym-extension.zip) ve zip'ten çıkar.
 2. `chrome://extensions` adresine git, sağ üstten **Geliştirici modu**nu aç.
-3. **Paketlenmemiş öğe yükle** → `extension/` klasörünü seç.
+3. **Paketlenmemiş öğe yükle** → zip'ten çıkardığın klasörü seç.
 4. ChatGPT / Gemini / Claude'u aç ve kişisel veri içeren bir metin yapıştır.
 
 ### Web sürümünü yerel modelle kullan
