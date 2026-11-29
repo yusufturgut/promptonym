@@ -1,5 +1,7 @@
 # Chrome Web Store listing
 
+> First review (v1.0.0) was rejected as keyword spam (Yellow Argon) for listing 13 AI site names in the description. Keep the description to a few examples.
+
 Copy each block into the matching field of the Chrome Web Store Developer Dashboard.
 
 ## Package
@@ -36,7 +38,7 @@ HOW IT WORKS
 • Your data never leaves your device
 
 WORKS ON
-ChatGPT, Gemini, Claude, Copilot, DeepSeek, Perplexity, Mistral, Grok, Poe, HuggingChat, Qwen, Meta AI and Google AI Studio.
+Popular AI chat websites such as ChatGPT, Gemini and Claude. The full list is on GitHub.
 
 FREE & OPEN SOURCE (MIT)
 Read the code: https://github.com/yusufturgut/promptonym
@@ -79,10 +81,11 @@ The content script must run on the supported AI chat sites (ChatGPT, Gemini, Cla
 
 **Remote code:** No, I am not using remote code.
 
-**Data usage:** tick nothing. The extension does not collect or transmit any user data.
+**Data usage:** we ticked nothing, since no data leaves the device. Google's user-data FAQ says local-only handling may also need disclosing; if a review asks, tick Personally identifiable info, Financial info, Authentication info, Personal communications and Website content.
 Then tick all three certifications (no selling, no unrelated use, no creditworthiness use).
 
-**Privacy policy URL:** `https://github.com/yusufturgut/promptonym/blob/main/PRIVACY.md`
+**Privacy policy URL:** `https://raw.githubusercontent.com/yusufturgut/promptonym/main/PRIVACY.md`
+(The github.com/blob URL returned 503 to the store's checker; the raw URL works.)
 
 ## Distribution tab
 
