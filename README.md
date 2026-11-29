@@ -22,6 +22,11 @@
 
 ---
 
+<p align="center">
+  <a href="docs/demo/promptonym-demo-en.mp4"><img src="docs/demo/promptonym-thumbnail-en.png" width="480" alt="Promptonym demo video"></a><br>
+  <sub>▶ <a href="docs/demo/promptonym-demo-en.mp4">Watch the 37-second demo</a> · <a href="docs/demo/promptonym-demo-tr.mp4">Türkçe</a></sub>
+</p>
+
 ## Why
 
 Every day people paste customer e-mails, contracts, CVs, logs and code into public AI chatbots. Those prompts contain names, ID numbers, phone numbers, IBANs, API keys and passwords — and once sent, they live on someone else's servers.
@@ -224,6 +229,8 @@ Issues and PRs are welcome — especially new country-specific detectors (with v
 ## 🇹🇷 Türkçe
 
 > *Stay promptonymous.*
+
+▶ [37 saniyelik demo videosunu izle](docs/demo/promptonym-demo-tr.mp4)
 
 **Promptonym** (prompt + pseudonym, yani "prompt'a takma ad"), ChatGPT, Gemini, Claude gibi açık yapay zekâ servislerini kişisel verini kaptırmadan kullanmanı sağlar. Ad soyad, T.C. kimlik no, telefon, IBAN, kart, adres, API anahtarı ve parola gibi veriler **tarayıcından çıkmadan önce** `[NAME_1]`, `[TR_ID_1]` gibi yer tutucularla değiştirilir; cevap geldiğinde gerçek değerler **sadece senin ekranında** geri açılır.
 
