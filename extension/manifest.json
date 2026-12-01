@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Promptonym — Private AI Chat",
   "short_name": "Promptonym",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Stay promptonymous: your personal data gets a pseudonym before it reaches ChatGPT, Gemini or Claude. Restored locally.",
   "icons": {
     "16": "icons/icon16.png",
