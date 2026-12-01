@@ -77,4 +77,4 @@ Open an issue in the repository. For security matters, see [SECURITY.md](SECURIT
 - **Hiçbir veri toplamıyoruz.** Sunucu, hesap, analitik, çerez ya da üçüncü taraf script yok.
 - **Eklenti:** yer tutucu ↔ gerçek değer eşleşmesi (*kasa*) `chrome.storage.session` içinde, yani **sadece RAM'de** durur ve tarayıcı kapanınca silinir. Diske yazma sadece sen açarsan olur. Ayarlar cihazında (`chrome.storage.local`) kalır; senkronize edilmez. Eklentinin ağ izni ve ağ kodu yoktur.
 - **Web sürümü:** sohbet ve kasa sekmenin belleğindedir, sekme kapanınca/yenilenince silinir. Ayarlar tarayıcının `localStorage`'ında kalır. Sayfa sadece **senin** girdiğin model adresine bağlanır.
-- Yapay zekâ servisine giden şey, senin onayladığın **maskeli** metindir.
+- Yapay zeka servisine giden şey, senin onayladığın **maskeli** metindir.

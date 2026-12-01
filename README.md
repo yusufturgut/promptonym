@@ -237,7 +237,7 @@ Issues and PRs are welcome — especially new country-specific detectors (with v
 
 ▶ [37 saniyelik demo videosunu izle](docs/demo/promptonym-demo-tr.mp4)
 
-**Promptonym** (prompt + pseudonym, yani "prompt'a takma ad"), ChatGPT, Gemini, Claude gibi açık yapay zekâ servislerini kişisel verini kaptırmadan kullanmanı sağlar. Ad soyad, T.C. kimlik no, telefon, IBAN, kart, adres, API anahtarı ve parola gibi veriler **tarayıcından çıkmadan önce** `[NAME_1]`, `[TR_ID_1]` gibi yer tutucularla değiştirilir; cevap geldiğinde gerçek değerler **sadece senin ekranında** geri açılır.
+**Promptonym** (prompt + pseudonym, yani "prompt'a takma ad"), ChatGPT, Gemini, Claude gibi açık yapay zeka servislerini kişisel verini kaptırmadan kullanmanı sağlar. Ad soyad, T.C. kimlik no, telefon, IBAN, kart, adres, API anahtarı ve parola gibi veriler **tarayıcından çıkmadan önce** `[NAME_1]`, `[TR_ID_1]` gibi yer tutucularla değiştirilir; cevap geldiğinde gerçek değerler **sadece senin ekranında** geri açılır.
 
 - **Sunucu yok.** Hiçbir veri bize gelmez, çünkü bir sunucumuz yok. Her şey tarayıcında olur.
 - **Kasa bellekte.** Yer tutucu ↔ gerçek değer eşleşmesi eklentide tarayıcı belleğinde (`chrome.storage.session`) tutulur ve tarayıcı kapanınca silinir; web sürümünde ise sekme kapanınca/yenilenince silinir.
@@ -248,7 +248,7 @@ Issues and PRs are welcome — especially new country-specific detectors (with v
 
 ### Hangisini kullanmalıyım?
 
-| Durumun | Kullan | Yapay zekâ sağlayıcısı ne görür |
+| Durumun | Kullan | Yapay zeka sağlayıcısı ne görür |
 |---|---|---|
 | ChatGPT, Gemini ya da Claude'u tarayıcıda kullanıyorsun (ücretsiz ya da ücretli üyelik) | 🧩 **Eklenti** | Sadece maskeli metin |
 | **API anahtarın** var (OpenAI, Gemini, OpenRouter…) | 🌐 **Web sürümü → Sohbet**, bulut hazır ayarı | Sadece maskeli metin |
@@ -279,6 +279,6 @@ Ayarlar → hazır ayardan **OpenAI**, **Google Gemini** ya da **OpenRouter**'ı
 - Model `[IBAN_1]` görür, gerçek IBAN'ı görmez. Metin yazma, özetleme, cevap taslağı sorunsuz çalışır; gerçek değere dayalı sorular ("bu IBAN hangi bankanın?") cevaplanamaz.
 - Aşama 2 tespiti bulut uç noktalarında bilerek kapalıdır, çünkü ham metni gönderirdi; sadece kural tabanlı Aşama 1 çalışır.
 
-Model olmadan da **Maskele & Geri aç** sekmesiyle metni maskeleyip istediğin yapay zekâ aracına kopyalayabilir, cevabı geri yapıştırıp gerçek değerleri alabilirsin.
+Model olmadan da **Maskele & Geri aç** sekmesiyle metni maskeleyip istediğin yapay zeka aracına kopyalayabilir, cevabı geri yapıştırıp gerçek değerleri alabilirsin.
 
 Ayrıntılar: [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md)

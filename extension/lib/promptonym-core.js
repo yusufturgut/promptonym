@@ -242,7 +242,7 @@
     IPV4: /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)/g,
     IPV6: /(?<![\w:])(?:[0-9A-Fa-f]{1,4}:){2,7}[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{1,4})*(?![\w:])/g,
     MAC: /(?<![\w:\-])(?:[0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}(?![\w:\-])/g,
-    LOCATION: /(?<![\d.])(-?\d{1,2}\.\d{4,})\s*[,;]\s*(-?\d{1,3}\.\d{4,})(?![\d.])/g,
+    LOCATION: /(?<![\d.])(-?\d{1,2}\.\d{4,})\s*[,;]\s*(-?\d{1,3}\.\d{4,})(?!\d|\.\d)/g, // a trailing full stop ends the sentence
     PHONE_TR_LAND: /(?<![\d+(])(?:(?:\+90[\s-]?\(?0?|\(0|0)([2-4]\d{2})\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}|\(?([2-4]\d{2})\)?[\s-]\d{3}[\s-]\d{2}[\s-]?\d{2})(?!\d)/g,
     TAX_ID: /(?:vergi\s*(?:kimlik\s*)?(?:no|numaras[ıi])|\bvkn|v\.k\.n\.?|tax\s*(?:id|number|no))\s*[:#]?\s*(\d{10})(?!\d)/giu,
     PASSPORT: /(?:pasaport\p{L}*|passport)\s*(?:no|number|numaras[ıi]|#)?\s*[:#]?\s*([A-Z]{1,2}\d{6,8})(?![\p{L}\p{N}_])/giu,
@@ -333,6 +333,8 @@
     }
     if (on("IBAN")) each(RX.IBAN, text, (m) => { if (ibanValid(m[0])) push(f, "IBAN", m, 0, "mod-97", 0.99); });
     if (on("CARD")) each(RX.CARD, text, (m) => {
+      // A 15-digit IMEI can pass Luhn too; when the text calls it an IMEI, leave it to the IMEI rule.
+      if (/imei/i.test(text.slice(Math.max(0, m.index - 25), m.index))) return;
       const d = digits(m[0]);
       if (d.length >= 13 && d.length <= 19 && /^[2-6]/.test(d) && luhnValid(d)) push(f, "CARD", m, 0, "luhn", 0.97);
     });

@@ -173,6 +173,14 @@
     eq(r.spans.map((s) => s.value), ["Zebercet Ozkurt"]);
   });
 
+  test("IMEI that also passes Luhn is labelled IMEI, not card", () => {
+    has("Cihaz: IMEI 490154203237518, lütfen kontrol et", "IMEI");
+    hasNot("Cihaz: IMEI 490154203237518, lütfen kontrol et", "CARD");
+  });
+  test("card number without IMEI context is still a card", () => has("kart 4111 1111 1111 1111", "CARD"));
+  test("coordinates ending a sentence are caught", () => has("Ofis konumu 41.0082, 28.9784.", "LOCATION"));
+  test("TCKN with a bad checksum stays ignored, even after 'kimlik'", () => hasNot("KIMLIK BİLGİM 51347468477", "TR_ID"));
+
   const failed = results.filter((r) => !r.ok);
   root.PROMPTONYM_TEST_RESULTS = { total: results.length, failed: failed.length, results };
   if (typeof document !== "undefined") {
