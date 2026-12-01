@@ -129,6 +129,10 @@ Validation matters: a random 11-digit order number is **not** flagged as an ID, 
 
 ### Settings (popup)
 
+<p align="center">
+  <img src="docs/settings.png" width="540" alt="Promptonym settings: turn protection off per site, choose which data types get masked">
+</p>
+
 Per-site on/off · ask vs. auto-mask · reveal mode (hover / inline / off) · restore-on-copy · which data types to detect · always-mask word list · your internal domains · vault persistence · clear vault · language (EN/TR).
 
 ---
