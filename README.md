@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yusufturgut/promptonym/releases/latest/download/promptonym-extension.zip"><img src="https://img.shields.io/badge/⬇_Download_the_extension-promptonym--extension.zip-5b4ee8?style=for-the-badge" alt="Download the extension" height="40"></a><br>
-  <sub>Chrome · Brave · Edge · Opera · Arc — <a href="#-browser-extension">install in 1 minute</a> · Chrome Web Store version coming soon</sub>
+  <a href="https://chromewebstore.google.com/detail/promptonym-%E2%80%94-private-ai-c/hikponggjppmjlacokafhnpjodkfnfle"><img src="https://img.shields.io/badge/Add_to_Chrome-Chrome_Web_Store-5b4ee8?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Add to Chrome from the Chrome Web Store" height="40"></a><br>
+  <sub>Chrome · Brave · Edge · Opera · Arc — or <a href="https://github.com/yusufturgut/promptonym/releases/latest/download/promptonym-extension.zip">download the zip</a> and <a href="#-browser-extension">load it yourself</a></sub>
 </p>
 
 <p align="center">
@@ -104,7 +104,11 @@ Validation matters: a random 11-digit order number is **not** flagged as an ID, 
 
 ## 🧩 Browser extension
 
-### Install (developer mode, 1 minute)
+### Install
+
+**Easiest:** [add it from the Chrome Web Store](https://chromewebstore.google.com/detail/promptonym-%E2%80%94-private-ai-c/hikponggjppmjlacokafhnpjodkfnfle). Works in Chrome, Brave, Edge, Opera and Arc, and updates itself.
+
+**Manually (developer mode, 1 minute):**
 
 1. [Download **promptonym-extension.zip**](https://github.com/yusufturgut/promptonym/releases/latest/download/promptonym-extension.zip) and unzip it. (Or clone the repo and use the `extension/` folder.)
 2. Open `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
@@ -214,7 +218,8 @@ Edit `core/` (not the copies in `extension/lib` / `web/lib`), then run `./script
 ## Roadmap
 
 - [ ] Firefox & Safari builds
-- [ ] Chrome Web Store / Edge Add-ons listing
+- [x] Chrome Web Store listing
+- [ ] Edge Add-ons listing
 - [ ] File uploads (PDF, DOCX, XLSX) scanning
 - [ ] More locales & national ID formats (contributions welcome!)
 - [ ] Stage 2: local-LLM verification (confirm/reject rule findings, catch free-form names and addresses), measured on a public test set
@@ -258,6 +263,11 @@ Issues and PRs are welcome — especially new country-specific detectors (with v
 > **Sohbet aboneliği API anahtarı değildir.** ChatGPT Plus, Gemini Advanced ya da Claude Pro sadece kendi site ve uygulamalarında çalışır, web sürümüne bağlanamaz; onlar için eklentiyi kullan. API anahtarı her sağlayıcının ayrı, kullanım başına ücretlenen ürünüdür.
 
 ### Eklentiyi kur
+
+**En kolayı:** [Chrome Web Mağazası'ndan ekle](https://chromewebstore.google.com/detail/promptonym-%E2%80%94-private-ai-c/hikponggjppmjlacokafhnpjodkfnfle). Chrome, Brave, Edge, Opera ve Arc'ta çalışır, kendiliğinden güncellenir.
+
+**Elle (geliştirici modu, 1 dakika):**
+
 1. [**promptonym-extension.zip** dosyasını indir](https://github.com/yusufturgut/promptonym/releases/latest/download/promptonym-extension.zip) ve zip'ten çıkar.
 2. `chrome://extensions` adresine git, sağ üstten **Geliştirici modu**nu aç.
 3. **Paketlenmemiş öğe yükle** → zip'ten çıkardığın klasörü seç.
